@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100;400;700;900&display=swap');
+
+[v-cloak],.v-clock--hidden {
+  display: none !important;
+}
+
+html {
+  font-size: 1rem;
+  height: 100%;
+}
+
+body{
+  margin: 0;
+  font-family: 'Roboto Slab', serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  height: 100%;
+}
