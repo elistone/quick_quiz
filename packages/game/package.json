@@ -1,0 +1,14 @@
+{
+  "name": "@quick-quiz/game",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Quick Quiz game rules and the client/server protocol. Plain TypeScript: no UI, no network.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
