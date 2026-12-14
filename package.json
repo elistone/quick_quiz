@@ -1,6 +1,6 @@
 {
   "name": "quick-quiz",
-  "version": "0.0.0",
+  "version": "1.0.0-alpha.0",
   "private": true,
   "description": "A self-hosted live quiz: a Host runs a Game, Teams join from their phones with a Game Code.",
   "license": "GPL-3.0-only",

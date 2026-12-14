@@ -52,6 +52,7 @@ Full version: https://github.com/uselagoon/enterprise-engineering-dev-kit/blob/m
 - **Game rules live in `packages/game`** as plain TypeScript with no UI or network code, so they can be unit-tested directly.
 - **The image is self-contained** ([ADR-0003](docs/adr/0003-self-contained-image.md)). No CDN assets, hosted services or analytics. Bundle fonts and icons.
 - **Single instance** ([ADR-0002](docs/adr/0002-single-instance-sqlite-in-memory-games.md)). Don't add anything that assumes several replicas.
+- **Releases:** merge Conventional Commits into `v1.x`; release-please keeps a release PR open. Merging it tags the version and publishes the image. Never hand-edit `CHANGELOG.md`, versions or `.release-please-manifest.json`.
 - **Dependencies:** pin exact versions, and get human sign-off before adding or upgrading one.
 - **No copyrighted media in the repo.** Buzz Sounds are uploaded by the Admin at runtime.
 - **Accessibility target is WCAG 2.2 AA.** Every UI component has a Storybook story; story tests fail on axe violations in both themes.
