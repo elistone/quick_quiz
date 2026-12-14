@@ -1,0 +1,50 @@
+# AGENTS.md
+
+## What this repo is
+
+Quick Quiz: a self-hosted live quiz. A Host runs a Game on a big screen; Teams join from their phones with a Game Code and answer on answer pads. TypeScript monorepo (Vue 3 web app + Node/Socket.IO server), shipped as one Docker image.
+
+## Setup and commands
+
+| Task                       | Command                                   |
+| -------------------------- | ----------------------------------------- |
+| Install / first-time setup | TODO: lands with `chore/monorepo-tooling` |
+| Run locally (no Docker)    | TODO: `pnpm dev`                          |
+| Test (all)                 | TODO                                      |
+| Test (one file)            | TODO                                      |
+| Lint / format              | TODO                                      |
+| Typecheck / build          | TODO                                      |
+
+If a command needs credentials, say which env var, never the value.
+
+## Where things are
+
+- Tickets: GitHub issues on `elistone/quick_quiz`
+- Glossary: `GLOSSARY.md`. Use its terms in code, UI copy and docs (Team, not "player"; Buzz Sound, not "buzzer").
+- Decisions: `docs/adr/`. Read them before changing architecture.
+- Legacy behaviour and v1 backlog: `docs/legacy-feature-inventory.md`
+- Legacy code (reference only, never merge): branch `v0.2.x` here, and branch `v0.1.x` of the private repo `elistone/quick_quiz_beta`
+- Default branch is `v1.x`. `master` is legacy.
+
+## Team standards (short form)
+
+Full version: https://github.com/uselagoon/enterprise-engineering-dev-kit/blob/main/STANDARDS.md (local copy at `~/enterprise-engineering-dev-kit/STANDARDS.md` if the kit is installed).
+
+- Work on a feature branch (`<type>/<short-description>`). Never commit to the default branch.
+- Small commits; imperative first line; body says why. Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`), because release-please builds versions and the changelog from them.
+- PRs use the template. Evidence is labelled _Ran_, _Read_, or _Not available_. Never invent output.
+- Don't push, open PRs, merge or deploy unless the human asks.
+- **Agents change code, not production.** Read production for diagnostics only. No direct writes. Never test with real customer data.
+- **Secrets:** never in code, commits, or chat. Use env vars. If a credential step is needed, ask the human to run it.
+- Changes touching auth, tokens, permissions, external APIs or CI/CD get a security review before human review.
+- Scratch files and handoffs go in `.scratch/`, which is git-ignored.
+
+## Repo-specific rules
+
+- **The server owns game state** ([ADR-0001](docs/adr/0001-self-hosted-socketio-server-authoritative.md)). Clients send intents and never decide scores, timers or locks.
+- **Game rules live in `packages/game`** as plain TypeScript with no UI or network code, so they can be unit-tested directly.
+- **The image is self-contained** ([ADR-0003](docs/adr/0003-self-contained-image.md)). No CDN assets, hosted services or analytics. Bundle fonts and icons.
+- **Single instance** ([ADR-0002](docs/adr/0002-single-instance-sqlite-in-memory-games.md)). Don't add anything that assumes several replicas.
+- **Dependencies:** pin exact versions, and get human sign-off before adding or upgrading one.
+- **No copyrighted media in the repo.** Buzz Sounds are uploaded by the Admin at runtime.
+- **Accessibility target is WCAG 2.2 AA.** Every UI component has a Storybook story in light and dark mode.

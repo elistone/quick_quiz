@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+storybook-static/
+*.tsbuildinfo
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+.playwright-cli/
+
+# Local runtime data (SQLite, uploaded Buzz Sounds)
+/data/
+
+# Env and local config
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Agent scratch space
+.scratch/
