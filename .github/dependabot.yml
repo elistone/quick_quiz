@@ -8,6 +8,10 @@ updates:
     versioning-strategy: increase
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1 only; revisit when it supports 7.x.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
     commit-message:
       prefix: chore
       include: scope
@@ -24,6 +28,8 @@ updates:
     schedule:
       interval: weekly
     target-branch: v1.x
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
     groups:
