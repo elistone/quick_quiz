@@ -1,0 +1,36 @@
+{
+  "name": "quick-quiz",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A self-hosted live quiz: a Host runs a Game, Teams join from their phones with a Game Code.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26.15.0 <27"
+  },
+  "scripts": {
+    "dev": "pnpm --recursive --parallel --stream --if-present run dev",
+    "build": "pnpm --recursive --if-present run build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --recursive --if-present run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -6,14 +6,17 @@ Quick Quiz: a self-hosted live quiz. A Host runs a Game on a big screen; Teams j
 
 ## Setup and commands
 
-| Task                       | Command                                   |
-| -------------------------- | ----------------------------------------- |
-| Install / first-time setup | TODO: lands with `chore/monorepo-tooling` |
-| Run locally (no Docker)    | TODO: `pnpm dev`                          |
-| Test (all)                 | TODO                                      |
-| Test (one file)            | TODO                                      |
-| Lint / format              | TODO                                      |
-| Typecheck / build          | TODO                                      |
+| Task                       | Command                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| Install / first-time setup | Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`), then `pnpm install`        |
+| Run locally (no Docker)    | `pnpm dev` (starts every app's `dev` script in parallel)                      |
+| Test (all)                 | `pnpm test` (Vitest across all workspaces), `pnpm test:coverage` for coverage |
+| Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                         |
+| Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                      |
+| Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                |
+| Everything CI runs         | `pnpm check`                                                                  |
+
+Workspaces: `apps/*` (deployables) and `packages/*` (shared code). Packages export TypeScript source directly (no build step), and Node 26 runs `.ts` files natively, so relative imports use the `.ts` extension.
 
 If a command needs credentials, say which env var, never the value.
 
