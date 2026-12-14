@@ -6,19 +6,19 @@ Quick Quiz: a self-hosted live quiz. A Host runs a Game on a big screen; Teams j
 
 ## Setup and commands
 
-| Task                       | Command                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| Install / first-time setup | Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`), then `pnpm install`                    |
-| Run locally (no Docker)    | `pnpm dev`: web app on http://localhost:5173 (also on your LAN, so phones can join)       |
-| Test (all)                 | `pnpm test` (Vitest across all workspaces), `pnpm test:coverage` for coverage             |
-| Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                                     |
-| Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                                  |
-| Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                            |
-| Storybook                  | `pnpm --filter @quick-quiz/web storybook` (http://localhost:6006)                         |
-| Story tests (a11y)         | `pnpm --filter @quick-quiz/web test:storybook` (needs `playwright install chromium` once) |
-| Everything CI runs         | `pnpm check`                                                                              |
+| Task                       | Command                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Install / first-time setup | Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`), then `pnpm install`                                                        |
+| Run locally (no Docker)    | `pnpm dev`: web app on http://localhost:5173 (also on your LAN, so phones can join), game server on :3000 behind Vite's proxy |
+| Test (all)                 | `pnpm test` (Vitest across all workspaces), `pnpm test:coverage` for coverage                                                 |
+| Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                                                                         |
+| Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                                                                      |
+| Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                                                                |
+| Storybook                  | `pnpm --filter @quick-quiz/web storybook` (http://localhost:6006)                                                             |
+| Story tests (a11y)         | `pnpm --filter @quick-quiz/web test:storybook` (needs `playwright install chromium` once)                                     |
+| Everything CI runs         | `pnpm check`                                                                                                                  |
 
-Workspaces: `apps/*` (deployables) and `packages/*` (shared code). Packages export TypeScript source directly (no build step), and Node 26 runs `.ts` files natively, so relative imports use the `.ts` extension.
+Workspaces: `apps/web` (Vue app), `apps/server` (Fastify + Socket.IO; integration tests use real Socket.IO clients) and `packages/game` (rules + protocol). Packages export TypeScript source directly (no build step), and Node 26 runs `.ts` files natively, so relative imports use the `.ts` extension.
 
 If a command needs credentials, say which env var, never the value.
 
@@ -47,6 +47,7 @@ Full version: https://github.com/uselagoon/enterprise-engineering-dev-kit/blob/m
 ## Repo-specific rules
 
 - **The server owns game state** ([ADR-0001](docs/adr/0001-self-hosted-socketio-server-authoritative.md)). Clients send intents and never decide scores, timers or locks.
+- **The protocol is a contract** (`packages/game/src/protocol.ts`). Bump `PROTOCOL_VERSION` on any breaking change.
 - **Game rules live in `packages/game`** as plain TypeScript with no UI or network code, so they can be unit-tested directly.
 - **The image is self-contained** ([ADR-0003](docs/adr/0003-self-contained-image.md)). No CDN assets, hosted services or analytics. Bundle fonts and icons.
 - **Single instance** ([ADR-0002](docs/adr/0002-single-instance-sqlite-in-memory-games.md)). Don't add anything that assumes several replicas.

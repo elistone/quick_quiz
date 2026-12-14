@@ -1,0 +1,156 @@
+import type { Ack, JoinGameRequest, LobbyState } from '@quick-quiz/game';
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import type { ClientErrorCode } from '@/lib/error-messages.ts';
+import { connectSocket, createGameSocket, type GameSocket } from '@/lib/game-socket.ts';
+import { clearSession, loadSession, saveSession, type Role } from '@/lib/saved-session.ts';
+
+export type Connection = 'idle' | 'connecting' | 'connected' | 'reconnecting';
+export type ClientAck<T extends object = object> = Ack<T> | { ok: false; error: ClientErrorCode };
+
+const REQUEST_TIMEOUT_MS = 8000;
+
+function toErrorCode(error: unknown): ClientErrorCode {
+  const message = error instanceof Error ? error.message : '';
+  if (message === 'offline' || message === 'protocol-mismatch') return message;
+  return 'timeout';
+}
+
+/**
+ * One live connection to a Game, as a Host or as a Team. Holds the latest
+ * lobby from the server and the rejoin token, and resumes automatically after
+ * a refresh or a dropped connection.
+ */
+function defineGameSessionStore(role: Role) {
+  return defineStore(`${role}-session`, () => {
+    let socket: GameSocket | undefined;
+    const lobby = ref<LobbyState>();
+    const teamId = ref<string>();
+    const connection = ref<Connection>('idle');
+    const ended = ref(false);
+    const saved = ref(loadSession(role));
+
+    const me = computed(() => lobby.value?.teams.find((team) => team.id === teamId.value));
+    const hasSavedSession = computed(() => saved.value !== undefined);
+
+    function getSocket(): GameSocket {
+      if (socket) return socket;
+      const created = createGameSocket();
+      created.on('connect', () => {
+        const wasReconnecting = connection.value === 'reconnecting';
+        connection.value = 'connected';
+        if (wasReconnecting && saved.value) void resume();
+      });
+      created.on('disconnect', (reason) => {
+        connection.value = reason === 'io client disconnect' ? 'idle' : 'reconnecting';
+      });
+      created.on('lobby', (state) => {
+        lobby.value = state;
+      });
+      created.on('game:ended', () => {
+        forget();
+        ended.value = true;
+        if (lobby.value) lobby.value = { ...lobby.value, status: 'ended' };
+      });
+      socket = created;
+      return created;
+    }
+
+    async function ready(): Promise<GameSocket> {
+      const s = getSocket();
+      if (!s.connected) connection.value = 'connecting';
+      await connectSocket(s);
+      connection.value = 'connected';
+      return s.timeout(REQUEST_TIMEOUT_MS);
+    }
+
+    function remember(gameCode: string, token: string) {
+      saved.value = { gameCode, token };
+      saveSession(role, saved.value);
+    }
+
+    function forget() {
+      saved.value = undefined;
+      clearSession(role);
+    }
+
+    async function request<T extends object>(
+      send: (s: GameSocket) => Promise<Ack<T>>,
+    ): Promise<ClientAck<T>> {
+      try {
+        return await send(await ready());
+      } catch (error) {
+        if (!socket?.connected) connection.value = 'idle';
+        return { ok: false, error: toErrorCode(error) };
+      }
+    }
+
+    async function createGame() {
+      const res = await request((s) => s.emitWithAck('host:create'));
+      if (res.ok) {
+        ended.value = false;
+        lobby.value = res.lobby;
+        remember(res.gameCode, res.hostToken);
+      }
+      return res;
+    }
+
+    async function joinGame(req: JoinGameRequest) {
+      const res = await request((s) => s.emitWithAck('team:join', req));
+      if (res.ok) {
+        ended.value = false;
+        lobby.value = res.lobby;
+        teamId.value = res.teamId;
+        remember(res.lobby.gameCode, res.teamToken);
+      }
+      return res;
+    }
+
+    /** Rejoins the saved Game, if any. Forgets the session if the server no longer knows it. */
+    async function resume() {
+      const session = saved.value;
+      if (!session) return { ok: false as const, error: 'not-authorized' as const };
+      const event = role === 'host' ? 'host:resume' : 'team:resume';
+      const res = await request((s) => s.emitWithAck(event, session));
+      if (res.ok) {
+        lobby.value = res.lobby;
+        teamId.value = res.teamId;
+      } else if (
+        ['game-not-found', 'game-ended', 'not-authorized', 'invalid-game-code'].includes(res.error)
+      ) {
+        forget();
+      }
+      return res;
+    }
+
+    async function endGame() {
+      return request((s) => s.emitWithAck('host:end'));
+    }
+
+    /** Leaves this Game on this device and disconnects. */
+    function leave() {
+      forget();
+      lobby.value = undefined;
+      teamId.value = undefined;
+      ended.value = false;
+      socket?.disconnect();
+    }
+
+    return {
+      lobby,
+      teamId,
+      me,
+      connection,
+      ended,
+      hasSavedSession,
+      createGame,
+      joinGame,
+      resume,
+      endGame,
+      leave,
+    };
+  });
+}
+
+export const useHostSession = defineGameSessionStore('host');
+export const useTeamSession = defineGameSessionStore('team');

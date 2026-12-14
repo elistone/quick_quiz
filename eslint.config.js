@@ -21,6 +21,13 @@ export default tseslint.config(
         extraFileExtensions: ['.vue'],
       },
     },
+    rules: {
+      // Allows `return ack(fail(...))` early exits in void-returning handlers.
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreVoidReturningFunctions: true },
+      ],
+    },
   },
   {
     files: ['**/*.vue'],

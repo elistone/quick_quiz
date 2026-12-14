@@ -1,0 +1,22 @@
+{
+  "name": "@quick-quiz/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Quick Quiz game server: owns live Game state and serves the web app.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-path=src --watch-path=../../packages/game/src src/main.ts",
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "@quick-quiz/game": "workspace:*",
+    "fastify": "5.12.8",
+    "socket.io": "4.8.4"
+  }
+}

@@ -37,3 +37,24 @@ describe('JoinGameForm', () => {
     expect(wrapper.find('input').element.value).toBe('BCDF');
   });
 });
+
+describe('JoinGameForm server errors', () => {
+  it('shows a server error on its field and hides it on the next attempt', async () => {
+    const wrapper = mount(JoinGameForm, {
+      props: {
+        initialGameCode: 'BCDF',
+        serverError: {
+          field: 'teamName',
+          message: 'Another team in this game already has that name.',
+        },
+      },
+    });
+    expect(wrapper.text()).toContain('already has that name');
+
+    await wrapper.findAll('input')[1]?.setValue('Brainiacs');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.text()).not.toContain('already has that name');
+    expect(wrapper.emitted('join')).toEqual([[{ gameCode: 'BCDF', teamName: 'Brainiacs' }]]);
+  });
+});
