@@ -52,3 +52,34 @@ jobs:
         run: pnpm --filter @quick-quiz/web build-storybook
       - name: Run stories as tests (interactions + accessibility, light and dark)
         run: pnpm --filter @quick-quiz/web test:storybook
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the release image
+        run: docker build --tag quick-quiz:ci --build-arg VERSION=ci .
+      - name: Start the image
+        run: |
+          docker run --detach --name quick-quiz --publish 3000:3000 quick-quiz:ci
+          for _ in $(seq 30); do curl --silent --fail http://localhost:3000/healthz && exit 0; sleep 1; done
+          docker logs quick-quiz; exit 1
+      - name: Image runs as a non-root user
+        run: test "$(docker exec quick-quiz id -u)" != "0"
+      - name: Install Chromium
+        run: pnpm --filter @quick-quiz/e2e exec playwright install --with-deps chromium
+      - name: Run end-to-end tests against the image
+        run: pnpm e2e
+      - name: Server logs
+        if: failure()
+        run: docker logs quick-quiz

@@ -61,7 +61,8 @@ export async function buildServer(options: ServerOptions = {}) {
     reply.header('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   });
 
-  app.get('/healthz', () => ({ status: 'ok' }));
+  // Polled every 30 s by the container healthcheck; only log it when something is wrong.
+  app.get('/healthz', { logLevel: 'warn' }, () => ({ status: 'ok' }));
   app.get('/api/info', () => ({
     name: 'Quick Quiz',
     version: options.version ?? 'dev',

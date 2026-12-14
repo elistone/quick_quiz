@@ -6,17 +6,18 @@ Quick Quiz: a self-hosted live quiz. A Host runs a Game on a big screen; Teams j
 
 ## Setup and commands
 
-| Task                       | Command                                                                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Install / first-time setup | Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`), then `pnpm install`                                                        |
-| Run locally (no Docker)    | `pnpm dev`: web app on http://localhost:5173 (also on your LAN, so phones can join), game server on :3000 behind Vite's proxy |
-| Test (all)                 | `pnpm test` (Vitest across all workspaces), `pnpm test:coverage` for coverage                                                 |
-| Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                                                                         |
-| Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                                                                      |
-| Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                                                                |
-| Storybook                  | `pnpm --filter @quick-quiz/web storybook` (http://localhost:6006)                                                             |
-| Story tests (a11y)         | `pnpm --filter @quick-quiz/web test:storybook` (needs `playwright install chromium` once)                                     |
-| Everything CI runs         | `pnpm check`                                                                                                                  |
+| Task                       | Command                                                                                                                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install / first-time setup | Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`), then `pnpm install`                                                                                                       |
+| Run locally (no Docker)    | `pnpm dev`: web app on http://localhost:5173 (also on your LAN, so phones can join), game server on :3000 behind Vite's proxy                                                |
+| Test (all)                 | `pnpm test` (Vitest across all workspaces), `pnpm test:coverage` for coverage                                                                                                |
+| Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                                                                                                                        |
+| Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                                                                                                                     |
+| Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                                                                                                               |
+| Storybook                  | `pnpm --filter @quick-quiz/web storybook` (http://localhost:6006)                                                                                                            |
+| Story tests (a11y)         | `pnpm --filter @quick-quiz/web test:storybook` (needs `playwright install chromium` once)                                                                                    |
+| End-to-end (real browsers) | `docker build -t quick-quiz:local . && docker run --rm -p 3000:3000 quick-quiz:local`, then `pnpm e2e` (or `E2E_BASE_URL=http://localhost:5173 pnpm e2e` against `pnpm dev`) |
+| Everything CI runs         | `pnpm check`                                                                                                                                                                 |
 
 Workspaces: `apps/web` (Vue app), `apps/server` (Fastify + Socket.IO; integration tests use real Socket.IO clients) and `packages/game` (rules + protocol). Packages export TypeScript source directly (no build step), and Node 26 runs `.ts` files natively, so relative imports use the `.ts` extension.
 
