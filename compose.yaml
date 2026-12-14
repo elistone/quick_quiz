@@ -1,0 +1,21 @@
+# Example: run Quick Quiz with Docker Compose.
+#   docker compose up -d
+# Then open http://<this-machine>:3000.
+# Pin a release: QUICK_QUIZ_VERSION=1.0.0 docker compose up -d. Until 1.0.0 ships there are only
+# pre-release tags (e.g. 1.0.0-alpha.1) and no `latest`; see the GitHub Releases page.
+services:
+  quick-quiz:
+    image: ghcr.io/elistone/quick_quiz:${QUICK_QUIZ_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      - quick-quiz-data:/data
+    environment:
+      LOG_LEVEL: info
+      # Behind your own reverse proxy (see docs/self-hosting.md):
+      # QQ_TRUST_PROXY: 'true'
+      # QQ_ALLOWED_ORIGINS: https://quiz.example.org
+
+volumes:
+  quick-quiz-data:

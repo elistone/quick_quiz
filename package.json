@@ -1,6 +1,6 @@
 {
   "name": "quick-quiz",
-  "version": "0.0.0",
+  "version": "1.0.0-alpha.0",
   "private": true,
   "description": "A self-hosted live quiz: a Host runs a Game, Teams join from their phones with a Game Code.",
   "license": "GPL-3.0-only",
@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "e2e": "pnpm --filter @quick-quiz/e2e test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

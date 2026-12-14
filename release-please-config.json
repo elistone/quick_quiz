@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "7737bb41d1c3150f468c14d85142d4922d4373ce",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "quick-quiz",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
+      "versioning": "prerelease",
+      "prerelease": true,
+      "prerelease-type": "alpha"
+    }
+  }
+}

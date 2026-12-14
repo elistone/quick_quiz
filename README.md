@@ -17,6 +17,14 @@ pnpm dev
 
 Open http://localhost:5173 and choose **Host a game**. On a phone on the same Wi-Fi, open `http://<your-computer's-IP>:5173` and join with the Game Code.
 
+## Run it with Docker
+
+```sh
+docker run -d -p 3000:3000 -v quick-quiz-data:/data ghcr.io/elistone/quick_quiz:<version>
+```
+
+See [docs/self-hosting.md](docs/self-hosting.md) for tags, configuration, reverse proxies and upgrades.
+
 ## Docs
 
 - Vocabulary: [GLOSSARY.md](GLOSSARY.md)
