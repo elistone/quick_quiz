@@ -1,0 +1,19 @@
+# Keep the build context small and free of local state and secrets.
+**/node_modules
+**/dist
+**/storybook-static
+**/coverage
+**/playwright-report
+**/test-results
+.git
+.github
+.idea
+.vscode
+.scratch
+.playwright-cli
+.env
+.env.*
+data
+# Tests and stories never ship in the image.
+**/*.test.ts
+**/*.stories.ts
