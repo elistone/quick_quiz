@@ -15,7 +15,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 and choose **Host a game**. On a phone on the same Wi-Fi, open `http://<your-computer's-IP>:5173` and join with the Game Code.
+Open http://localhost:5173 and choose **Host a game**. Run `pnpm storybook` to browse the UI components at http://localhost:6006. On a phone on the same Wi-Fi, open `http://<your-computer's-IP>:5173` and join with the Game Code.
 
 ## Run it with Docker
 
