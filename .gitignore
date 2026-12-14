@@ -6,7 +6,8 @@ dist/
 storybook-static/
 *.tsbuildinfo
 
-# Test output
+# Test and tool output
+debug-storybook.log
 coverage/
 playwright-report/
 test-results/

@@ -14,7 +14,7 @@ Quick Quiz: a self-hosted live quiz. A Host runs a Game on a big screen; Teams j
 | Test (one file)            | `pnpm vitest run packages/game/src/game-code.test.ts`                                                                                                                        |
 | Lint / format              | `pnpm lint`, `pnpm format` (write) / `pnpm format:check`                                                                                                                     |
 | Typecheck / build          | `pnpm typecheck`, `pnpm build`                                                                                                                                               |
-| Storybook                  | `pnpm --filter @quick-quiz/web storybook` (http://localhost:6006)                                                                                                            |
+| Storybook                  | `pnpm storybook` (http://localhost:6006)                                                                                                                                     |
 | Story tests (a11y)         | `pnpm --filter @quick-quiz/web test:storybook` (needs `playwright install chromium` once)                                                                                    |
 | End-to-end (real browsers) | `docker build -t quick-quiz:local . && docker run --rm -p 3000:3000 quick-quiz:local`, then `pnpm e2e` (or `E2E_BASE_URL=http://localhost:5173 pnpm e2e` against `pnpm dev`) |
 | Everything CI runs         | `pnpm check`                                                                                                                                                                 |
