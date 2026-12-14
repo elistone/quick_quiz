@@ -38,3 +38,17 @@ export const JoinsWithNormalizedInput: Story = {
     await expect(args.onJoin).toHaveBeenCalledWith({ gameCode: 'BCDF', teamName: 'Quiz Rascals' });
   },
 };
+
+export const NameTakenFromServer: Story = {
+  args: {
+    initialGameCode: 'BCDF',
+    serverError: { field: 'teamName', message: 'Another team in this game already has that name.' },
+  },
+};
+
+export const ServerUnreachable: Story = {
+  args: {
+    initialGameCode: 'BCDF',
+    serverError: { field: 'form', message: 'Can’t reach the quiz server. Check your connection.' },
+  },
+};

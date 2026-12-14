@@ -35,6 +35,28 @@ describe('isValidTeamName', () => {
   });
 });
 
+describe('isValidTeamName against spoofing', () => {
+  it.each([
+    ['zero-width space', 'Team\u200BA'],
+    ['zero-width space alone', '\u200B'],
+    ['right-to-left override', 'Team \u202Eslacsar'],
+    ['control character', 'Team\u0007A'],
+    ['zalgo stack', 'Z' + '\u0301'.repeat(10)],
+  ])('rejects a name with a %s', (_label, name) => {
+    expect(isValidTeamName(normalizeTeamName(name))).toBe(false);
+  });
+
+  it('still accepts emoji built with joiners and variation selectors, and accents', () => {
+    for (const name of ['👨‍👩‍👧‍👦 Fam', '❤️ Quiz', '🏴󠁧󠁢󠁥󠁮󠁧󠁿 England', 'Les Misérables', 'Zoë']) {
+      expect(isValidTeamName(normalizeTeamName(name))).toBe(true);
+    }
+  });
+
+  it('folds look-alike forms, so full-width letters cannot copy another name', () => {
+    expect(teamNameKey('ＱＵＩＺ')).toBe(teamNameKey('quiz'));
+  });
+});
+
 describe('teamNameKey', () => {
   it('makes names that differ only by case or spacing collide', () => {
     expect(teamNameKey('Quiz Rascals')).toBe(teamNameKey('  quiz   RASCALS '));

@@ -4,6 +4,21 @@ A self-hosted live quiz. A Host runs a Game on a big screen and Teams join from 
 
 > **Status:** v1 is being rebuilt from scratch on this branch (`v1.x`). The earlier Vue 2 version lives on the `v0.2.x` branch.
 
+## Run it locally
+
+Needs Node 26 (see `.nvmrc`) and pnpm 12 (see `packageManager` in `package.json`).
+
+> **Coming from pnpm 10?** pnpm 10 can't switch itself to pnpm 12; it fails with `Failed to switch pnpm to v12… ENOEXEC`. Install pnpm 12 directly instead, e.g. `mise use -g node@26.15.0 pnpm@12.25.1` or `npm install -g pnpm@12.25.1`.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:5173 and choose **Host a game**. On a phone on the same Wi-Fi, open `http://<your-computer's-IP>:5173` and join with the Game Code.
+
+## Docs
+
 - Vocabulary: [GLOSSARY.md](GLOSSARY.md)
 - Architecture decisions: [docs/adr/](docs/adr/)
 - What the legacy versions did, and what v1 keeps: [docs/legacy-feature-inventory.md](docs/legacy-feature-inventory.md)

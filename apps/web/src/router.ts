@@ -18,6 +18,12 @@ export const router = createRouter({
       meta: { title: 'Join a game' },
     },
     {
+      path: '/play',
+      name: 'play',
+      component: () => import('./views/PlayView.vue'),
+      meta: { title: 'Playing' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('./views/NotFoundView.vue'),
