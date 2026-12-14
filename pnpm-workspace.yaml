@@ -6,3 +6,8 @@ packages:
 saveExact: true
 # Supply-chain guard: refuse versions published less than 7 days ago.
 minimumReleaseAge: 10080
+
+# Dependency install scripts are blocked unless listed here.
+# esbuild's postinstall only verifies its platform binary, which pnpm already installs as an optional dependency.
+allowBuilds:
+  esbuild: false

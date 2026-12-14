@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components use the semantic colours below (bg-surface, text-fg,
+ * bg-accent, ...) and never raw palette colours, so light and dark mode come from
+ * the tokens alone. Theme follows the OS; [data-theme] on <html> overrides it.
+ */
+:root {
+  --qq-bg: #f6f7fb;
+  --qq-surface: #ffffff;
+  --qq-surface-sunken: #eef0f6;
+  --qq-fg: #14161f;
+  --qq-fg-muted: #555b6e;
+  --qq-border: #d5d9e4;
+  --qq-accent: #4f46e5;
+  --qq-accent-hover: #4338ca;
+  --qq-accent-fg: #ffffff;
+  --qq-danger: #b42318;
+  --qq-danger-fg: #ffffff;
+  --qq-success: #067647;
+  --qq-focus: #4f46e5;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --qq-bg: #0d0f16;
+    --qq-surface: #161925;
+    --qq-surface-sunken: #1f2333;
+    --qq-fg: #eef0f7;
+    --qq-fg-muted: #a6adc2;
+    --qq-border: #343a50;
+    --qq-accent: #8b93ff;
+    --qq-accent-hover: #a5abff;
+    --qq-accent-fg: #0d0f16;
+    --qq-danger: #ff8a80;
+    --qq-danger-fg: #0d0f16;
+    --qq-success: #5fd39a;
+    --qq-focus: #a5abff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --qq-bg: #0d0f16;
+  --qq-surface: #161925;
+  --qq-surface-sunken: #1f2333;
+  --qq-fg: #eef0f7;
+  --qq-fg-muted: #a6adc2;
+  --qq-border: #343a50;
+  --qq-accent: #8b93ff;
+  --qq-accent-hover: #a5abff;
+  --qq-accent-fg: #0d0f16;
+  --qq-danger: #ff8a80;
+  --qq-danger-fg: #0d0f16;
+  --qq-success: #5fd39a;
+  --qq-focus: #a5abff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--qq-bg);
+  --color-surface: var(--qq-surface);
+  --color-surface-sunken: var(--qq-surface-sunken);
+  --color-fg: var(--qq-fg);
+  --color-fg-muted: var(--qq-fg-muted);
+  --color-border: var(--qq-border);
+  --color-accent: var(--qq-accent);
+  --color-accent-hover: var(--qq-accent-hover);
+  --color-accent-fg: var(--qq-accent-fg);
+  --color-danger: var(--qq-danger);
+  --color-danger-fg: var(--qq-danger-fg);
+  --color-success: var(--qq-success);
+  --color-focus: var(--qq-focus);
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-fg antialiased;
+    /* Stop double-tap zoom on answer pads (legacy preventDoubleTap plugin). */
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply min-h-dvh;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
