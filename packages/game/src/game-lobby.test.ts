@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_GAME_TIMEOUT_MS, GAME_IDLE_TIMEOUT_MS, Game, MAX_TEAMS_PER_GAME } from './lobby.ts';
+import { EMPTY_GAME_TIMEOUT_MS, GAME_IDLE_TIMEOUT_MS, Game, MAX_TEAMS_PER_GAME } from './game.ts';
 
 const T0 = 1_000_000;
 
