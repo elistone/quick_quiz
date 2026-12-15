@@ -28,6 +28,7 @@ If a command needs credentials, say which env var, never the value.
 - Tickets: GitHub issues on `elistone/quick_quiz`
 - Glossary: `GLOSSARY.md`. Use its terms in code, UI copy and docs (Team, not "player"; Buzz Sound, not "buzzer").
 - Decisions: `docs/adr/`. Read them before changing architecture.
+- Specs (agreed behaviour per feature): `docs/specs/`. Build to them; change the spec in the same PR if behaviour changes.
 - Legacy behaviour and v1 backlog: `docs/legacy-feature-inventory.md`
 - Legacy code (reference only, never merge): branch `v0.2.x` here, and branch `v0.1.x` of the private repo `elistone/quick_quiz_beta`
 - Default branch is `v1.x`. `master` is legacy.

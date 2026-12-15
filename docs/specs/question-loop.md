@@ -1,0 +1,80 @@
+# Question loop
+
+The rules for asking Questions in a Game, agreed in design review on 2026-12-15. Terms are defined in [GLOSSARY.md](../../GLOSSARY.md). Legacy behaviour this replaces is in [legacy-feature-inventory.md](../legacy-feature-inventory.md).
+
+## Scope of this slice
+
+- In: Letters, Multiple Choice and Numbers Questions, the timer, Points, Fastest Bonus, Evil Mode, the reveal, the Leaderboard and Score Adjustments.
+- Later: Buzzer Questions, Go Wide, image and audio Questions, Quiz import (next slice, using the beta JSON files as fixtures), the Big Screen.
+- The Host sets each Question up on the spot. There is no saved Quiz yet.
+
+## Lifecycle of a Question
+
+```
+Draft ──send──▶ Open ──timer ends / Host closes──▶ Closed ──reveal──▶ Revealed
+  │               │                                  │
+  └───────────────┴──────────── cancel ──────────────┴──▶ Cancelled
+```
+
+- **Draft:** only the Host sees it. Teams see "Waiting for the next question".
+- **Open:** Teams can answer. The server owns the timer and sends the closing time. The Host can close early.
+- **Closed:** answering has stopped. Answers that arrive late are rejected.
+- **Revealed:** the last step of the Question. Scores change here and nowhere else (except Score Adjustments). A Revealed Question is final.
+- **Cancelled:** the Host may cancel while Open or Closed. Answers are discarded and nobody scores. A Draft can simply be discarded.
+- One Question at a time. After a reveal or a cancel the Host starts a new Draft.
+
+## Setting up a Question
+
+| Setting       | Rule                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Answer Type   | Letters, Multiple Choice or Numbers.                                                                                                                          |
+| Question text | Shown on phones while Open.                                                                                                                                   |
+| Answer Key    | Letters: one letter. Multiple Choice: one of the options. Numbers: a whole number, 0 to 10 digits.                                                            |
+| Answer Text   | Letters: required; the Answer Key fills in with its first letter and the Host can change it. Multiple Choice: the correct option's text. Numbers: the number. |
+| Options       | Multiple Choice only: 2 to 6, each with text. Phones show only those letters, with their text.                                                                |
+| Points        | Per Question. The first Question of a Game defaults to 3.                                                                                                     |
+| Fastest Bonus | Per Question, default 3. 0 turns it off.                                                                                                                      |
+| Timer         | Per Question, default 15 s, from 5 to 120 s.                                                                                                                  |
+| Evil Mode     | Per Question, default off.                                                                                                                                    |
+
+Each Question owns its settings. A new Draft is pre-filled with the previous Question's Answer Type, Points, Fastest Bonus, timer and Evil Mode, and the Host can change any of them before sending.
+
+## Answering
+
+- Each Team gives one final answer per Question.
+- Letters: Q and V share a button, as do X and Z; either letter on a shared button matches.
+- Numbers: never empty, compared exactly as integers (`007` is 7).
+- A Team that joins while a Question is Open can answer it. Teams may join at any time.
+- While an Evil Mode Question is Open, phones show 😈 and "Evil Mode: wrong answers lose points".
+
+## What the room and the phones see
+
+- **While Open, the Host Screen** shows which Teams have answered, never what they answered. The room is watching it.
+- **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
+- **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.
+- **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.
+
+## Scoring at the reveal
+
+- Correct: + Points. Fastest Bonus also goes to the first correct answer the server received.
+- Wrong: 0, or − Points with Evil Mode. Evil Mode never affects the Fastest Bonus.
+- No answer: 0.
+
+## Leaderboard and Scores
+
+- Competition ranking: 1, 2, 2, 4. Tied Teams are listed alphabetically.
+- The Host can show or hide the Leaderboard whenever no Question is Open. It shows on the Host Screen and on phones, each phone highlighting its own Team.
+- Phones receive public fields only: Team name, Score, rank, away.
+- Each phone always shows its own Score and rank in a header, updated after each reveal and Score Adjustment.
+- The Host can make a Score Adjustment (a whole number, up or down) at any time. It applies immediately. Mistakes in a Revealed Question are fixed this way.
+- A Team that leaves keeps its Score and stays on the Leaderboard, marked away.
+
+## Disconnects
+
+- If the Host disconnects, the Game carries on: an Open Question still closes on time. When the Host returns, the Host Screen resumes exactly where the Game is.
+- A Team that rejoins sees the current Question in its current state, including its own answer if it gave one.
+
+## Ending a Game
+
+- The Host confirms before ending, because it can't be undone.
+- Ending shows the final Leaderboard on the Host Screen and on every phone, each phone highlighting its own Team. It stays until people leave.
