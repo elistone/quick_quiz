@@ -108,7 +108,14 @@ function defineGameSessionStore(role: Role) {
       }
     }
 
+    /** Drops the last Game's state (such as its final Leaderboard) before starting another. */
+    function clearGameState() {
+      hostState.value = undefined;
+      teamState.value = undefined;
+    }
+
     async function createGame() {
+      clearGameState();
       const res = await request((s) => s.emitWithAck('host:create'));
       if (res.ok) {
         ended.value = false;
@@ -119,6 +126,7 @@ function defineGameSessionStore(role: Role) {
     }
 
     async function joinGame(req: JoinGameRequest) {
+      clearGameState();
       const res = await request((s) => s.emitWithAck('team:join', req));
       if (res.ok) {
         ended.value = false;

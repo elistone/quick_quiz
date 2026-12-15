@@ -1,5 +1,10 @@
 /** Sample Games for stories and component tests. */
-import type { HostQuestionView, LeaderboardEntry, QuestionSetup } from '@quick-quiz/game';
+import type {
+  HostQuestionView,
+  LeaderboardEntry,
+  QuestionSetup,
+  TeamQuestionView,
+} from '@quick-quiz/game';
 
 export const teams: LeaderboardEntry[] = [
   { id: 'a', name: 'Quiz Rascals', score: 12, connected: true, rank: 1 },
@@ -19,12 +24,14 @@ export const lettersSetup: QuestionSetup = {
   answerText: 'The Beatles',
 };
 
+const norwayOptions = ['Stockholm', 'Oslo', 'Helsinki', 'Copenhagen'];
+
 export const multipleSetup: QuestionSetup = {
   ...settings,
   evilMode: true,
   answerType: 'multiple',
   text: 'What is the capital of Norway?',
-  options: ['Stockholm', 'Oslo', 'Helsinki', 'Copenhagen'],
+  options: norwayOptions,
   answerKey: 'B',
   answerText: 'Oslo',
 };
@@ -51,3 +58,26 @@ export function questionView(
     ...changes,
   };
 }
+
+export function teamQuestion(changes: Partial<TeamQuestionView> = {}): TeamQuestionView {
+  return {
+    number: 4,
+    status: 'open',
+    answerType: 'letters',
+    text: lettersSetup.text,
+    evilMode: false,
+    timerSeconds: 15,
+    closesAt: 0,
+    yourAnswer: null,
+    ...changes,
+  };
+}
+
+export const multipleQuestion = (changes: Partial<TeamQuestionView> = {}) =>
+  teamQuestion({
+    answerType: 'multiple',
+    text: multipleSetup.text,
+    options: norwayOptions,
+    evilMode: true,
+    ...changes,
+  });

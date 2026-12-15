@@ -13,7 +13,7 @@ import {
   type AnswerType,
   type OpenQuestionRequest,
 } from '@quick-quiz/game';
-import { reactive, ref, useId, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import {
   checkDraft,
   copyDraft,
@@ -43,6 +43,9 @@ const emit = defineEmits<{
 const form = reactive(copyDraft(draft));
 const errors = ref<DraftErrors>({});
 const attempted = ref(false);
+/** The room may be watching the Host Screen, so the answer is blurred while it's typed. */
+const hideAnswers = ref(true);
+const masked = computed(() => (hideAnswers.value ? 'blur-md' : ''));
 const id = useId();
 
 const answerTypes: { value: AnswerType; label: string; hint: string }[] = [
@@ -134,6 +137,16 @@ function send() {
       autocomplete="off"
     />
 
+    <label class="flex cursor-pointer items-start gap-3">
+      <input v-model="hideAnswers" type="checkbox" class="mt-1 size-5 accent-accent" />
+      <span>
+        <span class="font-semibold">Hide answers from the room</span>
+        <span class="block text-sm text-fg-muted">
+          Blurs the answer while you type it. Untick to check it.
+        </span>
+      </span>
+    </label>
+
     <div v-if="form.answerType === 'letters'" class="grid gap-4 sm:grid-cols-[1fr_10rem]">
       <TextField
         v-model="form.answerText"
@@ -142,6 +155,7 @@ function send() {
         :error="errors.answerText"
         :maxlength="MAX_ANSWER_TEXT_LENGTH"
         autocomplete="off"
+        :class="masked"
       />
       <TextField
         :model-value="form.letter"
@@ -152,6 +166,7 @@ function send() {
         autocapitalize="characters"
         :maxlength="1"
         class="text-center font-mono uppercase"
+        :class="masked"
         @update:model-value="onLetterInput"
       />
     </div>
@@ -172,7 +187,8 @@ function send() {
           @update:model-value="(value: string) => (form.options[index] = value)"
         />
         <label
-          class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 has-checked:border-accent has-checked:bg-surface-sunken"
+          class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+          :class="hideAnswers ? '' : 'has-checked:border-accent has-checked:bg-surface-sunken'"
         >
           <input
             v-model="form.correctOption"
@@ -180,6 +196,7 @@ function send() {
             :name="`${id}-correct`"
             :value="index"
             class="size-5 accent-accent"
+            :class="hideAnswers ? 'opacity-0' : ''"
           />
           <span class="font-semibold">Correct</span>
           <span class="sr-only">answer: option {{ OPTION_LETTERS[index] }}</span>
@@ -221,6 +238,7 @@ function send() {
       autocomplete="off"
       :maxlength="MAX_NUMBER_DIGITS"
       class="font-mono"
+      :class="masked"
     />
 
     <fieldset class="flex flex-col gap-3">

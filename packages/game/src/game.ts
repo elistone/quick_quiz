@@ -75,6 +75,8 @@ export interface TeamQuestionView {
   text: string;
   options?: string[];
   evilMode: boolean;
+  /** The whole timer, for drawing how much is left. */
+  timerSeconds: number;
   closesAt: number;
   yourAnswer: string | null;
   reveal?: TeamReveal;
@@ -288,6 +290,7 @@ export class Game {
       answerType: setup.answerType,
       text: setup.text,
       evilMode: setup.evilMode,
+      timerSeconds: setup.timerSeconds,
       closesAt: question.closesAt,
       yourAnswer: question.answerOf(teamId) ?? null,
     };
