@@ -16,6 +16,10 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # Storybook packages only work at matching versions, so they move together (majors too).
+      # Listed first because Dependabot puts each dependency in the first group that matches.
+      storybook:
+        patterns: ['storybook', '@storybook/*']
       dev-tooling:
         dependency-type: development
         update-types: [minor, patch]
