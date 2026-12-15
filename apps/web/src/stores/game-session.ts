@@ -1,4 +1,12 @@
-import type { Ack, JoinGameRequest, LobbyState } from '@quick-quiz/game';
+import type {
+  Ack,
+  AdjustScoreRequest,
+  HostState,
+  JoinGameRequest,
+  LobbyState,
+  OpenQuestionRequest,
+  TeamState,
+} from '@quick-quiz/game';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { ClientErrorCode } from '@/lib/error-messages.ts';
@@ -18,13 +26,17 @@ function toErrorCode(error: unknown): ClientErrorCode {
 
 /**
  * One live connection to a Game, as a Host or as a Team. Holds the latest
- * lobby from the server and the rejoin token, and resumes automatically after
- * a refresh or a dropped connection.
+ * lobby and role state from the server and the rejoin token, and resumes
+ * automatically after a refresh or a dropped connection.
  */
 function defineGameSessionStore(role: Role) {
   return defineStore(`${role}-session`, () => {
     let socket: GameSocket | undefined;
     const lobby = ref<LobbyState>();
+    /** The Host Screen's view (Host sessions only). */
+    const hostState = ref<HostState>();
+    /** This Team's own view (Team sessions only). */
+    const teamState = ref<TeamState>();
     const teamId = ref<string>();
     const connection = ref<Connection>('idle');
     const ended = ref(false);
@@ -46,6 +58,12 @@ function defineGameSessionStore(role: Role) {
       });
       created.on('lobby', (state) => {
         lobby.value = state;
+      });
+      created.on('host:state', (state) => {
+        hostState.value = state;
+      });
+      created.on('team:state', (state) => {
+        teamState.value = state;
       });
       created.on('game:ended', () => {
         forget();
@@ -127,10 +145,24 @@ function defineGameSessionStore(role: Role) {
       return request((s) => s.emitWithAck('host:end'));
     }
 
+    const openQuestion = (req: OpenQuestionRequest) =>
+      request((s) => s.emitWithAck('host:question:open', req));
+    const closeQuestion = () => request((s) => s.emitWithAck('host:question:close'));
+    const revealQuestion = () => request((s) => s.emitWithAck('host:question:reveal'));
+    const cancelQuestion = () => request((s) => s.emitWithAck('host:question:cancel'));
+    const adjustScore = (req: AdjustScoreRequest) =>
+      request((s) => s.emitWithAck('host:score:adjust', req));
+    const setLeaderboardShown = (shown: boolean) =>
+      request((s) => s.emitWithAck('host:leaderboard', { shown }));
+    const answer = (value: string) =>
+      request((s) => s.emitWithAck('team:answer', { answer: value }));
+
     /** Leaves this Game on this device and disconnects. */
     function leave() {
       forget();
       lobby.value = undefined;
+      hostState.value = undefined;
+      teamState.value = undefined;
       teamId.value = undefined;
       ended.value = false;
       socket?.disconnect();
@@ -138,6 +170,8 @@ function defineGameSessionStore(role: Role) {
 
     return {
       lobby,
+      hostState,
+      teamState,
       teamId,
       me,
       connection,
@@ -147,6 +181,13 @@ function defineGameSessionStore(role: Role) {
       joinGame,
       resume,
       endGame,
+      openQuestion,
+      closeQuestion,
+      revealQuestion,
+      cancelQuestion,
+      adjustScore,
+      setLeaderboardShown,
+      answer,
       leave,
     };
   });

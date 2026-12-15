@@ -93,6 +93,17 @@ describe('Asking Questions', () => {
     expect(game.hostView().question?.status).toBe('closed');
   });
 
+  it('reveals once the deadline has passed, even if the timer has not closed it yet', () => {
+    game.openQuestion(setup({ timerSeconds: 10 }), T0);
+    expect(game.revealQuestion(T0 + 10_000)).toEqual({ ok: true });
+  });
+
+  it('reports the current Question’s status and closing time for the server’s timer', () => {
+    expect(game.currentQuestion).toBeUndefined();
+    game.openQuestion(setup({ timerSeconds: 10 }), T0);
+    expect(game.currentQuestion).toEqual({ status: 'open', closesAt: T0 + 10_000 });
+  });
+
   it('reveals only a Closed Question', () => {
     game.openQuestion(setup(), T0);
     expect(game.revealQuestion(T0 + 1)).toEqual({ ok: false, error: 'question-open' });

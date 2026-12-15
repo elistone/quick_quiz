@@ -109,6 +109,12 @@ export class Game {
     return this.#status;
   }
 
+  /** The latest Question's status and closing time, for the server's timer. */
+  get currentQuestion(): { status: QuestionStatus; closesAt: number } | undefined {
+    const question = this.#question;
+    return question && { status: question.status, closesAt: question.closesAt };
+  }
+
   hasTeam(teamId: string): boolean {
     return this.#teams.has(teamId);
   }
@@ -169,8 +175,10 @@ export class Game {
     if (!this.#teams.has(teamId)) return { ok: false, error: 'not-authorized' };
     const question = this.#inPlay();
     if (!question) return { ok: false, error: 'no-question' };
-    this.touch(now);
-    return question.answer(teamId, raw, now);
+    const result = question.answer(teamId, raw, now);
+    // Only accepted answers count as activity, so rejected ones can't keep a Game alive.
+    if (result.ok) this.touch(now);
+    return result;
   }
 
   /** The Host closes the Open Question early. */
@@ -189,6 +197,8 @@ export class Game {
   revealQuestion(now: number): Result<'no-question' | 'question-open'> {
     const question = this.#inPlay();
     if (!question) return { ok: false, error: 'no-question' };
+    // The deadline may have passed before the server's timer fired.
+    question.closeIfDue(now);
     const results = question.reveal([...this.#teams.keys()]);
     if (!results) return { ok: false, error: 'question-open' };
     for (const { teamId, points } of results) {

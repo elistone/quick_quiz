@@ -1,76 +1,9 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  GAME_IDLE_TIMEOUT_MS,
-  PROTOCOL_VERSION,
-  type ClientToServerEvents,
-  type LobbyState,
-  type ServerToClientEvents,
-} from '@quick-quiz/game';
-import { io as connectClient, type Socket } from 'socket.io-client';
-import { afterEach, describe, expect, it } from 'vitest';
-import { buildServer, type ServerOptions } from './app.ts';
-
-type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
-
-const cleanups: (() => Promise<void> | void)[] = [];
-afterEach(async () => {
-  for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
-});
-
-async function startServer(options: ServerOptions = {}) {
-  const server = await buildServer(options);
-  await server.app.listen({ port: 0, host: '127.0.0.1' });
-  cleanups.push(() => server.app.close());
-  const address = server.app.server.address();
-  if (!address || typeof address === 'string') throw new Error('no address');
-  return { ...server, url: `http://127.0.0.1:${String(address.port)}` };
-}
-
-function connect(
-  url: string,
-  { auth = { protocolVersion: PROTOCOL_VERSION }, origin }: { auth?: object; origin?: string } = {},
-): Promise<Client> {
-  const socket: Client = connectClient(url, {
-    auth,
-    transports: ['websocket'],
-    reconnection: false,
-    forceNew: true,
-    ...(origin ? { extraHeaders: { origin } } : {}),
-  });
-  cleanups.push(() => void socket.disconnect());
-  return new Promise((resolve, reject) => {
-    socket.once('connect', () => {
-      resolve(socket);
-    });
-    socket.once('connect_error', reject);
-  });
-}
-
-function next<E extends keyof ServerToClientEvents>(
-  socket: Client,
-  event: E,
-): Promise<Parameters<ServerToClientEvents[E]>> {
-  return new Promise((resolve) => {
-    socket.once(event, ((...args: Parameters<ServerToClientEvents[E]>) => {
-      resolve(args);
-    }) as never);
-  });
-}
-
-async function hostAGame(url: string) {
-  const host = await connect(url);
-  const created = await host.emitWithAck('host:create');
-  if (!created.ok) throw new Error(created.error);
-  return { host, ...created };
-}
-
-async function joinAs(url: string, gameCode: string, teamName: string) {
-  const team = await connect(url);
-  const joined = await team.emitWithAck('team:join', { gameCode, teamName });
-  return { team, joined };
-}
+import { GAME_IDLE_TIMEOUT_MS, PROTOCOL_VERSION, type LobbyState } from '@quick-quiz/game';
+import { describe, expect, it } from 'vitest';
+import { connect, hostAGame, joinAs, next, startServer } from './test-support.ts';
 
 const names = (lobby: LobbyState) =>
   lobby.teams.map((t) => `${t.name}${t.connected ? '' : ' (away)'}`);

@@ -64,7 +64,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 
 - Competition ranking: 1, 2, 2, 4. Tied Teams are listed alphabetically.
 - The Host can show or hide the Leaderboard whenever no Question is Open. It shows on the Host Screen and on phones, each phone highlighting its own Team.
-- Phones receive public fields only: Team name, Score, rank, away.
+- Phones receive public fields only: Team id (not a secret; the lobby already shows it), name, Score, rank, away.
 - Each phone always shows its own Score and rank in a header, updated after each reveal and Score Adjustment.
 - The Host can make a Score Adjustment (a whole number, up or down) at any time. It applies immediately. Mistakes in a Revealed Question are fixed this way.
 - A Team that leaves keeps its Score and stays on the Leaderboard, marked away.
