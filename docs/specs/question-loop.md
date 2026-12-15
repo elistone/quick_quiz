@@ -16,7 +16,7 @@ Draft ──send──▶ Open ──timer ends / Host closes──▶ Closed �
   └───────────────┴──────────── cancel ──────────────┴──▶ Cancelled
 ```
 
-- **Draft:** only the Host sees it. Teams see "Waiting for the next question".
+- **Draft:** only the Host sees it. Teams see "Waiting for the next question". The Draft survives a refresh of the Host Screen.
 - **Open:** Teams can answer. The server owns the timer and sends the closing time. The Host can close early.
 - **Closed:** answering has stopped. Answers that arrive late are rejected.
 - **Revealed:** the last step of the Question. Scores change here and nowhere else (except Score Adjustments). A Revealed Question is final.
@@ -44,12 +44,14 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - Each Team gives one final answer per Question.
 - Letters: Q and V share a button, as do X and Z; either letter on a shared button matches.
 - Numbers: never empty, compared exactly as integers (`007` is 7).
+- A Team answers with one tap on a Letters or Multiple Choice pad, or by typing digits and pressing Send on a Numbers pad. The answer locks straight away: speed counts for the Fastest Bonus.
 - A Team that joins while a Question is Open can answer it. Teams may join at any time.
 - While an Evil Mode Question is Open, phones show 😈 and "Evil Mode: wrong answers lose points".
 
 ## What the room and the phones see
 
-- **While Open, the Host Screen** shows which Teams have answered, never what they answered. The room is watching it.
+- **While the Host writes a Draft**, the Host Screen hides the answer by default (the Answer Text, answer letter or number is blurred, and the correct option is not marked), because the room may be watching. The Host can untick "Hide answers from the room" to check them.
+- **While Open or Closed, the Host Screen** shows which Teams have answered, never what they answered, and never the answer.
 - **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
 - **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.
 - **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.

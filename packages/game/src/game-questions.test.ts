@@ -245,6 +245,7 @@ describe('What a phone sees', () => {
       answerType: 'letters',
       text: 'Which English king was called the Lionheart?',
       evilMode: false,
+      timerSeconds: 15,
       closesAt: T0 + 15_000,
       yourAnswer: 'S',
     });
