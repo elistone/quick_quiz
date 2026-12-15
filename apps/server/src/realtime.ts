@@ -1,8 +1,12 @@
 import type { Server as HttpServer } from 'node:http';
 import {
+  AdjustScoreRequestSchema,
+  AnswerRequestSchema,
   HandshakeAuthSchema,
   JoinGameRequestSchema,
+  LeaderboardRequestSchema,
   ResumeRequestSchema,
+  parseQuestionSetup,
   type Ack,
   type ClientToServerEvents,
   type ErrorCode,
@@ -52,7 +56,17 @@ export interface RealtimeOptions {
   rateLimit: { max: number; windowMs: number };
   /** How often to close ended and idle Games. */
   sweepIntervalMs: number;
+  /** Runs `callback` after `delayMs`; returns a cancel function. Injected so tests control time. */
+  schedule?: (callback: () => void, delayMs: number) => () => void;
 }
+
+const defaultSchedule = (callback: () => void, delayMs: number) => {
+  const timer = setTimeout(callback, delayMs);
+  timer.unref();
+  return () => {
+    clearTimeout(timer);
+  };
+};
 
 const room = (code: string) => `game:${code}`;
 const teamKey = (code: string, teamId: string) => `${code}:${teamId}`;
@@ -80,8 +94,11 @@ function clientAddress(socket: GameSocket, trustProxy: boolean): string {
 
 export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions) {
   const { registry, now, log } = options;
+  const schedule = options.schedule ?? defaultSchedule;
   /** Open connections per Team, so a Team shows as away only when its last tab goes. */
   const teamConnections = new Map<string, number>();
+  /** Cancels the timer of each Game's Open Question. */
+  const questionTimers = new Map<string, () => void>();
 
   const io: GameServer = new Server(httpServer, {
     serveClient: false,
@@ -96,11 +113,49 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
     next(auth.success ? undefined : new Error('protocol-mismatch'));
   });
 
-  const broadcastLobby = (game: Game) => {
+  /** Sends every screen in the Game what it may see: the public lobby, the Host's view, each Team's own view. */
+  function broadcastLobby(game: Game) {
     io.to(room(game.code)).emit('lobby', game.view());
-  };
+    const serverTime = now();
+    const hostState = { ...game.hostView(), serverTime };
+    // Only this Game's sockets, not every connection on the server.
+    for (const id of io.sockets.adapter.rooms.get(room(game.code)) ?? []) {
+      const socket = io.sockets.sockets.get(id);
+      if (socket?.data.gameCode !== game.code) continue;
+      if (socket.data.role === 'host') socket.emit('host:state', hostState);
+      if (socket.data.role === 'team' && socket.data.teamId) {
+        const view = game.teamView(socket.data.teamId);
+        if (view) socket.emit('team:state', { ...view, serverTime });
+      }
+    }
+  }
+
+  function stopQuestionTimer(code: string) {
+    questionTimers.get(code)?.();
+    questionTimers.delete(code);
+  }
+
+  /** The server owns the timer (ADR-0001): it closes the Question when its time is up. */
+  function startQuestionTimer(game: Game) {
+    stopQuestionTimer(game.code);
+    const closesAt = game.currentQuestion?.closesAt;
+    if (closesAt === undefined) return;
+    const cancel = schedule(
+      () => {
+        questionTimers.delete(game.code);
+        if (game.closeQuestionIfDue(now())) broadcastLobby(game);
+        else if (game.currentQuestion?.status === 'open') startQuestionTimer(game);
+      },
+      Math.max(0, closesAt - now()),
+    );
+    questionTimers.set(game.code, cancel);
+  }
 
   function closeGame(game: Game) {
+    stopQuestionTimer(game.code);
+    if (game.status !== 'ended') game.end(now());
+    // Everyone sees the final Leaderboard before the Game goes away.
+    broadcastLobby(game);
     io.to(room(game.code)).emit('game:ended');
     for (const socket of io.sockets.sockets.values()) {
       if (socket.data.gameCode === game.code) leaveCurrent(socket, { quiet: true });
@@ -183,6 +238,14 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
     });
   }
 
+  /** The Game this connection hosts, or an error to send back. */
+  function hostedGame(socket: GameSocket) {
+    const { gameCode, role } = socket.data;
+    if (role !== 'host' || !gameCode)
+      return { ok: false as const, error: 'not-authorized' as const };
+    return registry.find(gameCode);
+  }
+
   io.on('connection', (socket: GameSocket) => {
     socket.data.address = clientAddress(socket, options.trustProxy);
     socket.data.limiter = new RateLimiter(options.rateLimit.max, options.rateLimit.windowMs);
@@ -209,6 +272,7 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
         hostToken: created.hostToken,
         lobby: created.game.view(),
       });
+      socket.emit('host:state', { ...created.game.hostView(), serverTime: now() });
     });
 
     handle<Resumed>(socket, 'host:resume', (raw, ack) => {
@@ -220,6 +284,7 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       found.game.touch(now());
       enterAsHost(socket, found.game.code);
       ack({ ok: true, lobby: found.game.view() });
+      socket.emit('host:state', { ...found.game.hostView(), serverTime: now() });
     });
 
     handle<object>(socket, 'host:end', (_payload, ack) => {
@@ -230,6 +295,91 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       found.game.end(now());
       ack({ ok: true });
       closeGame(found.game);
+    });
+
+    handle<object>(socket, 'host:question:open', (raw, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const parsed = parseQuestionSetup(raw);
+      if (!parsed.ok) return ack(fail(parsed.error));
+      const opened = found.game.openQuestion(parsed.setup, now());
+      if (!opened.ok) return ack(fail(opened.error));
+      startQuestionTimer(found.game);
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:question:close', (_payload, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const closed = found.game.closeQuestion(now());
+      if (!closed.ok) return ack(fail(closed.error));
+      stopQuestionTimer(found.game.code);
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:question:reveal', (_payload, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const revealed = found.game.revealQuestion(now());
+      if (!revealed.ok) return ack(fail(revealed.error));
+      stopQuestionTimer(found.game.code);
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:question:cancel', (_payload, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const cancelled = found.game.cancelQuestion(now());
+      if (!cancelled.ok) return ack(fail(cancelled.error));
+      stopQuestionTimer(found.game.code);
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:score:adjust', (raw, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const req = AdjustScoreRequestSchema.safeParse(raw);
+      if (!req.success) return ack(fail('invalid-request'));
+      const adjusted = found.game.adjustScore(req.data.teamId, req.data.delta, now());
+      if (!adjusted.ok) return ack(fail(adjusted.error));
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:leaderboard', (raw, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const req = LeaderboardRequestSchema.safeParse(raw);
+      if (!req.success) return ack(fail('invalid-request'));
+      const set = found.game.setLeaderboardShown(req.data.shown, now());
+      if (!set.ok) return ack(fail(set.error));
+      ack({ ok: true });
+      broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'team:answer', (raw, ack) => {
+      const { gameCode, role, teamId } = socket.data;
+      if (role !== 'team' || !gameCode || !teamId) return ack(fail('not-authorized'));
+      const req = AnswerRequestSchema.safeParse(raw);
+      if (!req.success) return ack(fail('invalid-request'));
+      const found = registry.find(gameCode);
+      if (!found.ok) return ack(fail(found.error));
+      const wasOpen = found.game.currentQuestion?.status === 'open';
+      const answered = found.game.answer(teamId, req.data.answer, now());
+      if (!answered.ok) {
+        // This late answer found the deadline passed before the timer fired: tell everyone it closed.
+        if (wasOpen && found.game.currentQuestion?.status === 'closed') {
+          stopQuestionTimer(found.game.code);
+          broadcastLobby(found.game);
+        }
+        return ack(fail(answered.error));
+      }
+      ack({ ok: true });
+      broadcastLobby(found.game);
     });
 
     handle<TeamJoined>(socket, 'team:join', (raw, ack) => {

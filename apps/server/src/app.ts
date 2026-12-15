@@ -17,6 +17,8 @@ export interface ServerOptions {
   logger?: FastifyServerOptions['logger'];
   now?: () => number;
   sweepIntervalMs?: number;
+  /** Replaces setTimeout for Question timers (tests). */
+  schedule?: (callback: () => void, delayMs: number) => () => void;
 }
 
 /**
@@ -50,6 +52,7 @@ export async function buildServer(options: ServerOptions = {}) {
     maxGamesPerAddress: options.maxGamesPerAddress ?? 5,
     rateLimit: options.rateLimit ?? { max: 30, windowMs: 10_000 },
     sweepIntervalMs: options.sweepIntervalMs ?? 60_000,
+    ...(options.schedule && { schedule: options.schedule }),
   });
   app.addHook('onClose', async () => {
     await realtime.close();
