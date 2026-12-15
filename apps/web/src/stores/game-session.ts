@@ -11,6 +11,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { ClientErrorCode } from '@/lib/error-messages.ts';
 import { connectSocket, createGameSocket, type GameSocket } from '@/lib/game-socket.ts';
+import { clockOffset } from '@/lib/server-clock.ts';
 import { clearSession, loadSession, saveSession, type Role } from '@/lib/saved-session.ts';
 
 export type Connection = 'idle' | 'connecting' | 'connected' | 'reconnecting';
@@ -37,6 +38,8 @@ function defineGameSessionStore(role: Role) {
     const hostState = ref<HostState>();
     /** This Team's own view (Team sessions only). */
     const teamState = ref<TeamState>();
+    /** Add to this device's clock to get the server's; timers count down on the server's. */
+    const serverClockOffset = ref(0);
     const teamId = ref<string>();
     const connection = ref<Connection>('idle');
     const ended = ref(false);
@@ -61,9 +64,11 @@ function defineGameSessionStore(role: Role) {
       });
       created.on('host:state', (state) => {
         hostState.value = state;
+        serverClockOffset.value = clockOffset(state.serverTime);
       });
       created.on('team:state', (state) => {
         teamState.value = state;
+        serverClockOffset.value = clockOffset(state.serverTime);
       });
       created.on('game:ended', () => {
         forget();
@@ -172,6 +177,7 @@ function defineGameSessionStore(role: Role) {
       lobby,
       hostState,
       teamState,
+      serverClockOffset,
       teamId,
       me,
       connection,

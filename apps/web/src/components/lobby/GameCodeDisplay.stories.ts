@@ -14,3 +14,4 @@ export const Default: Story = {};
 export const WidestLetters: Story = {
   args: { gameCode: 'WMWM', joinUrl: 'https://quick-quiz.example.org/join/WMWM' },
 };
+export const Compact: Story = { args: { compact: true } };
