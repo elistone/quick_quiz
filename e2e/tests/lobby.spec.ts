@@ -1,35 +1,6 @@
-import { devices, expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y.ts';
-
-/** A Team's phone: its own browser context, so it has its own storage and rejoin token. */
-async function phone(browser: Browser, colorScheme: 'light' | 'dark' = 'light') {
-  const context = await browser.newContext({ ...devices['Pixel 7'], colorScheme });
-  return context.newPage();
-}
-
-async function hostAGame(page: Page): Promise<string> {
-  await page.goto('/host');
-  await page.getByRole('button', { name: 'Create a game' }).click();
-  const code = page.getByTestId('game-code');
-  await expect(code).toHaveText(/^[A-Z]{4}$/);
-  return (await code.textContent())?.trim() ?? '';
-}
-
-async function joinAs(page: Page, teamName: string, gameCode?: string) {
-  if (gameCode) await page.getByLabel('Game Code').fill(gameCode);
-  await page.getByLabel('Team name').fill(teamName);
-  await page.getByRole('button', { name: 'Join game' }).click();
-}
-
-/** Collects console errors (including Content-Security-Policy violations) from a page. */
-function consoleErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  return errors;
-}
+import { consoleErrors, hostAGame, joinAs, phone } from './support.ts';
 
 const teamItem = (host: Page, name: string) => host.getByRole('listitem').filter({ hasText: name });
 

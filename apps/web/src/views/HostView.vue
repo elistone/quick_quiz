@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import type { OpenQuestionRequest } from '@quick-quiz/game';
+import { computed, onMounted, ref, watch } from 'vue';
+import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
+import HostTeamList from '@/components/host/HostTeamList.vue';
+import QuestionEditor from '@/components/host/QuestionEditor.vue';
+import QuestionPanel from '@/components/host/QuestionPanel.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
 import GameCodeDisplay from '@/components/lobby/GameCodeDisplay.vue';
-import TeamList from '@/components/lobby/TeamList.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PageShell from '@/components/ui/PageShell.vue';
-import { errorMessage } from '@/lib/error-messages.ts';
+import { useCountdown } from '@/composables/use-countdown.ts';
+import { errorMessage, type ClientErrorCode } from '@/lib/error-messages.ts';
+import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
+import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
 import { useHostSession } from '@/stores/game-session.ts';
 
 const session = useHostSession();
@@ -14,10 +21,59 @@ const busy = ref(false);
 const error = ref<string>();
 const resuming = ref(session.hasSavedSession);
 
+const state = computed(() => session.hostState);
+const gameCode = computed(() => session.lobby?.gameCode ?? state.value?.gameCode ?? '');
 const joinUrl = computed(() =>
-  session.lobby ? `${window.location.origin}/join/${session.lobby.gameCode}` : '',
+  gameCode.value ? `${window.location.origin}/join/${gameCode.value}` : '',
 );
 const live = computed(() => session.lobby?.status === 'lobby');
+const question = computed(() => state.value?.question);
+const inPlay = computed(
+  () => question.value?.status === 'open' || question.value?.status === 'closed',
+);
+
+// After a reveal or a cancel, the last Question stays up until the Host starts the next Draft.
+const editing = ref(false);
+watch(
+  () => question.value?.number,
+  () => {
+    editing.value = false;
+  },
+);
+const showEditor = computed(() => !question.value || (!inPlay.value && editing.value));
+
+const msLeft = useCountdown(
+  () => (question.value?.status === 'open' ? question.value.closesAt : undefined),
+  () => session.serverClockOffset,
+);
+
+const heading = computed(() => {
+  if (state.value?.leaderboardShown) return 'Leaderboard';
+  if (!question.value) return 'Lobby';
+  if (showEditor.value) return 'Next question';
+  return `Question ${String(question.value.number)}`;
+});
+
+// The Draft: kept in this browser until it's sent, so a refresh doesn't lose it.
+const draftKey = ref(0);
+const draft = ref<QuestionDraft>();
+watch(
+  // The Host's state can arrive just after the lobby, so wait for both.
+  [showEditor, draftKey, gameCode, () => state.value === undefined],
+  () => {
+    if (!showEditor.value || !state.value) return;
+    draft.value =
+      loadDraft(gameCode.value) ??
+      newDraft(state.value.nextSettings, question.value?.setup.answerType);
+  },
+  { immediate: true },
+);
+const sendError = ref<string>();
+
+function startOver() {
+  clearDraft();
+  draftKey.value += 1;
+}
 
 onMounted(async () => {
   if (!session.hasSavedSession || session.lobby) {
@@ -33,20 +89,46 @@ onMounted(async () => {
   resuming.value = false;
 });
 
-async function create() {
+async function act(action: () => Promise<{ ok: true } | { ok: false; error: ClientErrorCode }>) {
   busy.value = true;
   error.value = undefined;
-  const res = await session.createGame();
+  const res = await action();
   if (!res.ok) error.value = errorMessage(res.error);
   busy.value = false;
+  return res.ok;
 }
+
+async function create() {
+  clearDraft();
+  await act(() => session.createGame());
+}
+
+async function send(request: OpenQuestionRequest) {
+  sendError.value = undefined;
+  busy.value = true;
+  const res = await session.openQuestion(request);
+  busy.value = false;
+  if (!res.ok) {
+    sendError.value = errorMessage(res.error);
+    return;
+  }
+  clearDraft();
+  draftKey.value += 1;
+  editing.value = false;
+}
+
+const closeQuestion = () => act(() => session.closeQuestion());
+const revealQuestion = () => act(() => session.revealQuestion());
+const cancelQuestion = () => act(() => session.cancelQuestion());
+const adjust = (teamId: string, delta: number) => act(() => session.adjustScore({ teamId, delta }));
+const toggleLeaderboard = () =>
+  act(() => session.setLeaderboardShown(!state.value?.leaderboardShown));
 
 async function end() {
-  const res = await session.endGame();
-  if (!res.ok) error.value = errorMessage(res.error);
+  if (await act(() => session.endGame())) clearDraft();
 }
 
-function startOver() {
+function hostAnother() {
   session.leave();
 }
 </script>
@@ -57,29 +139,78 @@ function startOver() {
 
     <p v-if="resuming" role="status" class="text-fg-muted">Reconnecting to your game…</p>
 
-    <template v-else-if="session.lobby && live">
+    <template v-else-if="session.lobby && live && state">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-3xl font-extrabold tracking-tight">Lobby</h1>
-        <ConfirmDialog
-          title="End this game?"
-          description="Every team will be told the game is over, and nobody can rejoin it."
-          confirm-label="End game"
-          @confirm="end"
-        >
-          <template #trigger>
-            <BaseButton variant="secondary">End game</BaseButton>
-          </template>
-        </ConfirmDialog>
+        <h1 class="text-3xl font-extrabold tracking-tight">{{ heading }}</h1>
+        <div class="flex flex-wrap gap-3">
+          <BaseButton
+            variant="secondary"
+            :disabled="busy || question?.status === 'open'"
+            :title="question?.status === 'open' ? 'Wait until the question has closed' : undefined"
+            @click="toggleLeaderboard"
+          >
+            {{ state.leaderboardShown ? 'Hide leaderboard' : 'Show leaderboard' }}
+          </BaseButton>
+          <ConfirmDialog
+            title="End this game?"
+            description="Everyone sees the final leaderboard, and nobody can rejoin the game."
+            confirm-label="End game"
+            @confirm="end"
+          >
+            <template #trigger>
+              <BaseButton variant="secondary">End game</BaseButton>
+            </template>
+          </ConfirmDialog>
+        </div>
       </div>
-      <GameCodeDisplay :game-code="session.lobby.gameCode" :join-url="joinUrl" />
-      <TeamList :teams="session.lobby.teams" />
+
+      <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
+
+      <div class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <div class="flex flex-col gap-6">
+          <LeaderboardTable v-if="state.leaderboardShown" :entries="state.teams" />
+          <template v-else>
+            <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
+            <QuestionEditor
+              v-if="showEditor && draft"
+              :key="draftKey"
+              :draft="draft"
+              :pending="busy"
+              :server-error="sendError"
+              @change="(d) => saveDraft(gameCode, d)"
+              @send="send"
+              @discard="startOver"
+            />
+            <QuestionPanel
+              v-else-if="question"
+              :question="question"
+              :teams="state.teams"
+              :ms-left="msLeft"
+              :pending="busy"
+              @close="closeQuestion"
+              @reveal="revealQuestion"
+              @cancel="cancelQuestion"
+              @next="editing = true"
+            />
+          </template>
+        </div>
+        <aside class="flex flex-col gap-6">
+          <GameCodeDisplay v-if="question" compact :game-code="gameCode" :join-url="joinUrl" />
+          <HostTeamList
+            :teams="state.teams"
+            :answered-team-ids="inPlay ? question?.answeredTeamIds : undefined"
+            @adjust="adjust"
+          />
+        </aside>
+      </div>
     </template>
 
     <template v-else-if="session.lobby">
       <h1 class="text-3xl font-extrabold tracking-tight">Game over</h1>
-      <p class="text-fg-muted">This game has ended. Thanks for hosting!</p>
+      <LeaderboardTable v-if="state" heading="Final leaderboard" :entries="state.teams" />
+      <p v-else class="text-fg-muted">This game has ended. Thanks for hosting!</p>
       <div>
-        <BaseButton size="lg" @click="startOver">Host another game</BaseButton>
+        <BaseButton size="lg" @click="hostAnother">Host another game</BaseButton>
       </div>
     </template>
 
@@ -94,8 +225,11 @@ function startOver() {
           {{ busy ? 'Creating…' : 'Create a game' }}
         </BaseButton>
       </div>
+      <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
     </template>
 
-    <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
+    <p v-if="error && session.lobby && !live" role="alert" class="font-medium text-danger">
+      {{ error }}
+    </p>
   </PageShell>
 </template>

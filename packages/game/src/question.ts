@@ -13,6 +13,9 @@ export const MAX_POINTS = 100;
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 6;
 export const MAX_NUMBER_DIGITS = 10;
+export const MAX_QUESTION_TEXT_LENGTH = 300;
+export const MAX_ANSWER_TEXT_LENGTH = 200;
+export const MAX_OPTION_LENGTH = 100;
 export const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
 export interface QuestionSettings {
@@ -36,7 +39,7 @@ const DIGITS = new RegExp(`^\\d{1,${String(MAX_NUMBER_DIGITS)}}$`);
 
 const common = {
   /** May be empty: the Host can read the Question aloud instead. */
-  text: z.string().trim().max(300),
+  text: z.string().trim().max(MAX_QUESTION_TEXT_LENGTH),
   points: z.int().min(0).max(MAX_POINTS),
   fastestBonus: z.int().min(0).max(MAX_POINTS),
   timerSeconds: z.int().min(MIN_TIMER_SECONDS).max(MAX_TIMER_SECONDS),
@@ -50,12 +53,15 @@ export const QuestionSetupInputSchema = z
       ...common,
       answerType: z.literal('letters'),
       answerKey: z.string().trim().toUpperCase().regex(LETTER),
-      answerText: z.string().trim().min(1).max(200),
+      answerText: z.string().trim().min(1).max(MAX_ANSWER_TEXT_LENGTH),
     }),
     z.object({
       ...common,
       answerType: z.literal('multiple'),
-      options: z.array(z.string().trim().min(1).max(100)).min(MIN_OPTIONS).max(MAX_OPTIONS),
+      options: z
+        .array(z.string().trim().min(1).max(MAX_OPTION_LENGTH))
+        .min(MIN_OPTIONS)
+        .max(MAX_OPTIONS),
       answerKey: z
         .string()
         .trim()
