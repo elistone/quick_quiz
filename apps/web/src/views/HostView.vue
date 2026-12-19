@@ -121,6 +121,7 @@ const closeQuestion = () => act(() => session.closeQuestion());
 const revealQuestion = () => act(() => session.revealQuestion());
 const cancelQuestion = () => act(() => session.cancelQuestion());
 const adjust = (teamId: string, delta: number) => act(() => session.adjustScore({ teamId, delta }));
+const removeTeam = (teamId: string) => act(() => session.removeTeam({ teamId }));
 const toggleLeaderboard = () =>
   act(() => session.setLeaderboardShown(!state.value?.leaderboardShown));
 
@@ -200,6 +201,7 @@ function hostAnother() {
             :teams="state.teams"
             :answered-team-ids="inPlay ? question?.answeredTeamIds : undefined"
             @adjust="adjust"
+            @remove="removeTeam"
           />
         </aside>
       </div>

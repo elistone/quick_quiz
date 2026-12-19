@@ -105,6 +105,50 @@ describe('rejoining after a refresh or dropped connection', () => {
   });
 });
 
+describe('removing a Team', () => {
+  it('drops the Team from every tab, ends its token and frees its name', async () => {
+    const { url } = await startServer();
+    const { host, gameCode } = await hostAGame(url);
+    const { team, joined } = await joinAs(url, gameCode, 'Quiz Rascals');
+    if (!joined.ok) throw new Error(joined.error);
+    const secondTab = await connect(url);
+    await secondTab.emitWithAck('team:resume', { gameCode, token: joined.teamToken });
+
+    const told = Promise.all([next(team, 'team:removed'), next(secondTab, 'team:removed')]);
+    expect(await host.emitWithAck('host:team:remove', { teamId: joined.teamId })).toEqual({
+      ok: true,
+    });
+    await told;
+
+    expect(await team.emitWithAck('team:answer', { answer: 'A' })).toEqual({
+      ok: false,
+      error: 'not-authorized',
+    });
+    expect(await team.emitWithAck('team:resume', { gameCode, token: joined.teamToken })).toEqual({
+      ok: false,
+      error: 'not-authorized',
+    });
+    const again = await joinAs(url, gameCode, 'Quiz Rascals');
+    expect(again.joined).toMatchObject({ ok: true, lobby: { teams: [{ name: 'Quiz Rascals' }] } });
+  });
+
+  it('only lets the Host remove a Team, and says when there is no such Team', async () => {
+    const { url } = await startServer();
+    const { host, gameCode } = await hostAGame(url);
+    const { team, joined } = await joinAs(url, gameCode, 'Quiz Rascals');
+    if (!joined.ok) throw new Error(joined.error);
+
+    expect(await team.emitWithAck('host:team:remove', { teamId: joined.teamId })).toEqual({
+      ok: false,
+      error: 'not-authorized',
+    });
+    expect(await host.emitWithAck('host:team:remove', { teamId: 'nobody' })).toEqual({
+      ok: false,
+      error: 'team-not-found',
+    });
+  });
+});
+
 describe('ending a Game', () => {
   it('tells every Team when the Host ends it, and forgets the Game', async () => {
     const { url } = await startServer();

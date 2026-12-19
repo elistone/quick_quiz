@@ -45,6 +45,9 @@ export const AdjustScoreRequestSchema = z.object({
 });
 export type AdjustScoreRequest = z.infer<typeof AdjustScoreRequestSchema>;
 
+export const RemoveTeamRequestSchema = z.object({ teamId: z.string().max(64) });
+export type RemoveTeamRequest = z.infer<typeof RemoveTeamRequestSchema>;
+
 export const LeaderboardRequestSchema = z.object({ shown: z.boolean() });
 export type LeaderboardRequest = z.infer<typeof LeaderboardRequestSchema>;
 
@@ -74,6 +77,7 @@ export type ErrorCode =
   | 'game-ended'
   | 'game-full'
   | 'name-taken'
+  | 'team-not-found'
   | 'invalid-question'
   | 'question-in-progress'
   | 'no-question'
@@ -115,6 +119,7 @@ export interface ClientToServerEvents {
   'host:question:reveal': (ack: (res: Ack) => void) => void;
   'host:question:cancel': (ack: (res: Ack) => void) => void;
   'host:score:adjust': (req: AdjustScoreRequest, ack: (res: Ack) => void) => void;
+  'host:team:remove': (req: RemoveTeamRequest, ack: (res: Ack) => void) => void;
   'host:leaderboard': (req: LeaderboardRequest, ack: (res: Ack) => void) => void;
   'team:answer': (req: AnswerRequest, ack: (res: Ack) => void) => void;
   'team:join': (req: JoinGameRequest, ack: (res: Ack<TeamJoined>) => void) => void;
@@ -128,6 +133,8 @@ export interface ServerToClientEvents {
   'host:state': (state: HostState) => void;
   /** What one Team may see, sent to that Team whenever it changes. */
   'team:state': (state: TeamState) => void;
+  /** The Host removed this Team; forget the session. The Game carries on without it. */
+  'team:removed': () => void;
   /** The Game is over (Host ended it, or it went idle); forget the session. */
   'game:ended': () => void;
 }

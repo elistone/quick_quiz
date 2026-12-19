@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Check } from '@lucide/vue';
+import { Check, UserX } from '@lucide/vue';
 import type { LeaderboardEntry } from '@quick-quiz/game';
 import { computed } from 'vue';
+import BaseButton from '../ui/BaseButton.vue';
+import ConfirmDialog from '../ui/ConfirmDialog.vue';
 import ScoreAdjustDialog from './ScoreAdjustDialog.vue';
 
 const { teams, answeredTeamIds } = defineProps<{
@@ -11,7 +13,7 @@ const { teams, answeredTeamIds } = defineProps<{
   answeredTeamIds?: string[] | undefined;
 }>();
 
-const emit = defineEmits<{ adjust: [teamId: string, delta: number] }>();
+const emit = defineEmits<{ adjust: [teamId: string, delta: number]; remove: [teamId: string] }>();
 
 const answered = computed(() => new Set(answeredTeamIds));
 </script>
@@ -60,6 +62,23 @@ const answered = computed(() => new Set(answeredTeamIds));
           :score="team.score"
           @apply="(delta) => emit('adjust', team.id, delta)"
         />
+        <ConfirmDialog
+          :title="`Remove ${team.name}?`"
+          description="Their score is lost. They can join again, starting from 0."
+          confirm-label="Remove team"
+          @confirm="emit('remove', team.id)"
+        >
+          <template #trigger>
+            <BaseButton
+              variant="ghost"
+              class="min-h-9 px-2"
+              :aria-label="`Remove ${team.name}`"
+              title="Remove team"
+            >
+              <UserX class="size-4" aria-hidden="true" />
+            </BaseButton>
+          </template>
+        </ConfirmDialog>
       </li>
     </ul>
   </section>

@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearSession, loadSession, saveSession } from './saved-session.ts';
+import {
+  clearLeftSession,
+  clearSession,
+  findLeftSession,
+  loadSession,
+  saveLeftSession,
+  saveSession,
+} from './saved-session.ts';
 
 beforeEach(() => {
   localStorage.clear();
@@ -27,5 +34,18 @@ describe('saved session', () => {
     clearSession('team');
 
     expect(loadSession('team')).toBeUndefined();
+  });
+});
+
+describe('a Game this phone left', () => {
+  it('is found again only for the same Game and Team name, ignoring case', () => {
+    saveLeftSession({ gameCode: 'BCDF', token: 't', teamName: 'Quiz Rascals' });
+
+    expect(findLeftSession('bcdf', ' quiz  RASCALS ')).toEqual({ gameCode: 'BCDF', token: 't' });
+    expect(findLeftSession('BCDF', 'Brainiacs')).toBeUndefined();
+    expect(findLeftSession('GHJK', 'Quiz Rascals')).toBeUndefined();
+
+    clearLeftSession();
+    expect(findLeftSession('BCDF', 'Quiz Rascals')).toBeUndefined();
   });
 });

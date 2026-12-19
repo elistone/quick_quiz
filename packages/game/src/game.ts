@@ -144,6 +144,15 @@ export class Game {
     this.touch(now);
   }
 
+  /** The Host removes a Team: its name is free again, and its Score and any answer in play are gone. */
+  removeTeam(teamId: string, now: number): Result<'team-not-found'> {
+    if (!this.#teams.delete(teamId)) return { ok: false, error: 'team-not-found' };
+    this.#scores.delete(teamId);
+    this.#inPlay()?.withdraw(teamId);
+    this.touch(now);
+    return { ok: true };
+  }
+
   /** Ends the Game: a Question still in play is cancelled, and everyone sees the final Leaderboard. */
   end(now: number): void {
     this.#question?.cancel();

@@ -5,6 +5,7 @@ import {
   HandshakeAuthSchema,
   JoinGameRequestSchema,
   LeaderboardRequestSchema,
+  RemoveTeamRequestSchema,
   ResumeRequestSchema,
   parseQuestionSetup,
   type Ack,
@@ -352,6 +353,27 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       if (!adjusted.ok) return ack(fail(adjusted.error));
       ack({ ok: true });
       broadcastLobby(found.game);
+    });
+
+    handle<object>(socket, 'host:team:remove', (raw, ack) => {
+      const found = hostedGame(socket);
+      if (!found.ok) return ack(fail(found.error));
+      const req = RemoveTeamRequestSchema.safeParse(raw);
+      if (!req.success) return ack(fail('invalid-request'));
+      const { game } = found;
+      const { teamId } = req.data;
+      const removed = game.removeTeam(teamId, now());
+      if (!removed.ok) return ack(fail(removed.error));
+      // Its token stops working, and every tab it has open leaves the Game.
+      registry.revokeTeamCredentials(game.code, teamId);
+      for (const id of [...(io.sockets.adapter.rooms.get(room(game.code)) ?? [])]) {
+        const member = io.sockets.sockets.get(id);
+        if (member?.data.role !== 'team' || member.data.teamId !== teamId) continue;
+        member.emit('team:removed');
+        leaveCurrent(member, { quiet: true });
+      }
+      ack({ ok: true });
+      broadcastLobby(game);
     });
 
     handle<object>(socket, 'host:leaderboard', (raw, ack) => {

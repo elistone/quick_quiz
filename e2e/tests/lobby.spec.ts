@@ -59,6 +59,43 @@ test('a Host runs a lobby that Teams join, rejoin and leave', async ({
   expect(rascalErrors).toEqual([]);
 });
 
+test('a Team can leave and come back, and the Host can remove it', async ({
+  page: host,
+  browser,
+}) => {
+  const gameCode = await hostAGame(host);
+  const rascals = await phone(browser);
+  await rascals.goto(`/join/${gameCode}`);
+  await joinAs(rascals, 'Quiz Rascals');
+  await expect(teamItem(host, 'Quiz Rascals')).toBeVisible();
+  await host.getByRole('button', { name: 'Adjust Quiz Rascals’s score' }).click();
+  await host.getByRole('dialog').getByLabel('Points to add').fill('4');
+  await host.getByRole('dialog').getByRole('button', { name: 'Apply' }).click();
+  await expect(rascals.getByTestId('score')).toHaveText('4');
+
+  // Leaving asks first; the same name on the same phone gets the Score back.
+  await rascals.getByRole('button', { name: 'Leave game' }).click();
+  await rascals.getByRole('alertdialog').getByRole('button', { name: 'Leave game' }).click();
+  await expect(teamItem(host, 'Quiz Rascals')).toContainText('away');
+  await joinAs(rascals, 'quiz rascals', gameCode);
+  await expect(rascals.getByTestId('team-name')).toHaveText('Quiz Rascals');
+  await expect(rascals.getByTestId('score')).toHaveText('4');
+
+  // Removing a Team tells its phone and frees the name.
+  await host.getByRole('button', { name: 'Remove Quiz Rascals' }).click();
+  await host.getByRole('alertdialog').getByRole('button', { name: 'Remove team' }).click();
+  await expect(rascals.getByRole('heading', { name: 'You’re out of the game' })).toBeVisible();
+  await expect(host.getByText('Waiting for teams to join…')).toBeVisible();
+  await expectAccessible(rascals);
+  await rascals.getByRole('link', { name: 'Join a game' }).click();
+  await joinAs(rascals, 'Quiz Rascals', gameCode);
+  await expect(rascals.getByTestId('score')).toHaveText('0');
+
+  await host.getByRole('button', { name: 'End game' }).click();
+  await host.getByRole('alertdialog').getByRole('button', { name: 'End game' }).click();
+  await expect(rascals.getByRole('heading', { name: 'Game over' })).toBeVisible();
+});
+
 test('joining a Game that does not exist explains what to do', async ({ browser }) => {
   const team = await phone(browser);
   await team.goto('/join/ZZZZ');
