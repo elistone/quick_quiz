@@ -40,7 +40,7 @@ const fastest = computed(() => {
 
 <template>
   <section
-    class="-mx-4 -mt-4 -mb-[max(1rem,env(safe-area-inset-bottom))] flex flex-1 animate-burst flex-col justify-center gap-6 p-6 text-center"
+    class="-mx-4 -mt-4 -mb-[max(1rem,env(safe-area-inset-bottom))] flex flex-1 flex-col justify-center gap-6 p-6 text-center"
     :class="outcome.tone"
     :aria-label="`Question ${String(question.number)}: the answer`"
     data-testid="reveal"
@@ -49,7 +49,9 @@ const fastest = computed(() => {
     <div class="flex flex-col items-center gap-2">
       <component
         :is="outcome.icon"
-        class="size-20 animate-pop"
+        class="size-20"
+        :class="reveal.outcome === 'wrong' ? 'animate-shake' : 'animate-pop'"
+        style="animation-delay: 250ms"
         stroke-width="3.5"
         aria-hidden="true"
       />
@@ -59,7 +61,10 @@ const fastest = computed(() => {
       </p>
     </div>
 
-    <div class="flex flex-col gap-1 rounded-2xl bg-surface p-5 text-fg">
+    <div
+      class="flex animate-rise flex-col gap-1 rounded-2xl bg-surface p-5 text-fg"
+      style="animation-delay: 150ms"
+    >
       <p class="text-sm font-semibold text-fg-muted">The answer was</p>
       <p
         class="flex flex-wrap items-baseline justify-center gap-x-3 text-4xl font-black break-words"
@@ -82,7 +87,8 @@ const fastest = computed(() => {
 
     <p
       v-if="fastest"
-      class="flex items-center justify-center gap-2 self-center rounded-full bg-highlight px-5 py-2 text-lg font-extrabold text-on-highlight"
+      style="animation-delay: 450ms"
+      class="flex animate-pop items-center justify-center gap-2 self-center rounded-full bg-highlight px-5 py-2 text-lg font-extrabold text-on-highlight"
     >
       <Zap class="size-5 fill-current" aria-hidden="true" />Fastest: {{ fastest }}
     </p>

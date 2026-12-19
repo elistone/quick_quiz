@@ -15,6 +15,7 @@ import { optionHue, teamInitials } from '@/lib/hues.ts';
 import { play } from '@/lib/sounds.ts';
 import { teamNameIdea } from '@/lib/team-name-ideas.ts';
 import BaseButton from '../ui/BaseButton.vue';
+import LoadingTiles from '../ui/LoadingTiles.vue';
 import CodeKeypad from './CodeKeypad.vue';
 import type { JoinServerError, JoinStep } from './join-types.ts';
 
@@ -61,8 +62,18 @@ watch(
   { immediate: true },
 );
 
+// Steps slide in from the side they're on; the first one just rises.
+const stepped = ref(false);
+const arrival = computed(() => {
+  if (!stepped.value) return 'animate-rise';
+  return step.value === 'name' ? 'animate-from-right' : 'animate-from-left';
+});
+
 const focusStep = () => (step.value === 'code' ? codeInput : nameInput).value?.focus();
-watch(step, () => void nextTick(focusStep));
+watch(step, () => {
+  stepped.value = true;
+  void nextTick(focusStep);
+});
 onMounted(focusStep);
 
 function setCode(value: string) {
@@ -118,7 +129,8 @@ function submit() {
     <div
       v-if="step === 'code'"
       key="code"
-      class="flex flex-1 animate-rise flex-col justify-center gap-5 text-center"
+      class="flex flex-1 flex-col justify-center gap-5 text-center"
+      :class="arrival"
     >
       <label :for="`${id}-code`" class="text-3xl font-black tracking-tight">Game Code</label>
       <div class="relative mx-auto" :class="error ? 'animate-shake' : ''">
@@ -167,10 +179,12 @@ function submit() {
     <div
       v-else
       key="name"
-      class="flex flex-1 animate-rise flex-col items-center justify-center gap-5 text-center"
+      class="flex flex-1 flex-col items-center justify-center gap-5 text-center"
+      :class="arrival"
     >
       <span
         :key="preview"
+        data-part="badge"
         class="chunky flex size-28 animate-pop items-center justify-center rounded-4xl bg-highlight text-5xl font-black text-on-highlight"
         aria-hidden="true"
         >{{ preview }}</span
@@ -199,13 +213,14 @@ function submit() {
 
     <CodeKeypad
       v-if="step === 'code'"
+      class="animate-rise"
       :full="full"
       :empty="gameCode === ''"
       @press="press"
       @delete="setCode(gameCode.slice(0, -1))"
     />
     <BaseButton v-else type="submit" size="xl" block :disabled="pending">
-      {{ pending ? 'Joining…' : 'Join game' }}
+      <LoadingTiles v-if="pending" small />{{ pending ? 'Joining…' : 'Join game' }}
     </BaseButton>
   </form>
 </template>

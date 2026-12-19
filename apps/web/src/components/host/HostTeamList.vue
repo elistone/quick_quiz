@@ -45,7 +45,7 @@ const answered = computed(() => new Set(answeredTeamIds));
           <span class="flex flex-wrap gap-x-2 text-sm">
             <span
               v-if="answeredTeamIds && answered.has(team.id)"
-              class="flex items-center gap-1 font-semibold text-success"
+              class="flex animate-pop items-center gap-1 font-semibold text-success"
             >
               <Check class="size-4" aria-hidden="true" />Answered
             </span>

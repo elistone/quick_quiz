@@ -23,6 +23,7 @@ import {
 } from '@/lib/question-draft.ts';
 import { optionHue } from '@/lib/hues.ts';
 import BaseButton from '../ui/BaseButton.vue';
+import LoadingTiles from '../ui/LoadingTiles.vue';
 import TextField from '../ui/TextField.vue';
 
 const { draft, pending, serverError } = defineProps<{
@@ -295,7 +296,7 @@ function send() {
 
     <div class="action-bar">
       <BaseButton type="submit" size="lg" :disabled="pending">
-        {{ pending ? 'Sending…' : 'Send question' }}
+        <LoadingTiles v-if="pending" small />{{ pending ? 'Sending…' : 'Send question' }}
       </BaseButton>
       <BaseButton variant="ghost" size="lg" :disabled="pending" @click="emit('discard')">
         Clear

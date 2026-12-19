@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { waitFor, expect, fn, screen, userEvent, within } from 'storybook/test';
 import {
   lettersSetup,
   multipleSetup,
@@ -66,6 +66,7 @@ export const Closed: Story = {
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Keep it' }),
     );
     await expect(args.onCancel).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
     await userEvent.click(canvas.getByRole('button', { name: 'Reveal the answer' }));
     await expect(args.onReveal).toHaveBeenCalledOnce();

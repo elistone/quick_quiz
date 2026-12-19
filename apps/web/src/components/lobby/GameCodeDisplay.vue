@@ -12,6 +12,7 @@ const { gameCode, joinUrl, compact } = defineProps<{
 
 <template>
   <section
+    data-part="code"
     class="flex flex-col items-center rounded-3xl bg-stage text-center text-stage-fg"
     :class="compact ? 'gap-2 p-4' : 'gap-5 px-4 py-8 sm:px-8'"
     aria-labelledby="game-code-heading"

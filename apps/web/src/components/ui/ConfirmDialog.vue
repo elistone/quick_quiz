@@ -33,7 +33,7 @@ const emit = defineEmits<{ confirm: [] }>();
       <slot name="trigger" />
     </AlertDialogTrigger>
     <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 bg-black/60" />
+      <AlertDialogOverlay class="scrim" />
       <AlertDialogContent class="sheet">
         <AlertDialogTitle class="text-2xl font-extrabold tracking-tight">{{
           title
