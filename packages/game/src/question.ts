@@ -110,6 +110,12 @@ export function settingsOf(setup: QuestionSetup): QuestionSettings {
   return { points, fastestBonus, timerSeconds, evilMode };
 }
 
+/** The first A–Z letter of an answer, ignoring accents: "Édith Piaf" gives "E". */
+export function firstLetter(text: string): string {
+  const plain = text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+  return /[A-Z]/.exec(plain)?.[0] ?? '';
+}
+
 function optionIndex(letter: string): number {
   return OPTION_LETTERS.indexOf(letter as (typeof OPTION_LETTERS)[number]);
 }

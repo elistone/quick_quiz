@@ -6,6 +6,7 @@ import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import HostTeamList from '@/components/host/HostTeamList.vue';
 import QuestionEditor from '@/components/host/QuestionEditor.vue';
 import QuestionPanel from '@/components/host/QuestionPanel.vue';
+import QuizPanel from '@/components/host/QuizPanel.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
 import GameCodeDisplay from '@/components/lobby/GameCodeDisplay.vue';
 import ConfettiBurst from '@/components/team/ConfettiBurst.vue';
@@ -17,6 +18,15 @@ import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { teamOrderKey } from '@/lib/hues.ts';
 import { errorMessage, type ClientErrorCode } from '@/lib/error-messages.ts';
+import {
+  afterSending,
+  clearSavedQuiz,
+  draftFromQuiz,
+  loadSavedQuiz,
+  moveTo,
+  saveQuiz,
+  type LoadedQuiz,
+} from '@/lib/loaded-quiz.ts';
 import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
 import { useHostSession } from '@/stores/game-session.ts';
@@ -67,6 +77,33 @@ const heading = computed(() => {
   return `Question ${String(question.value.number)}`;
 });
 
+// The Quiz: kept in this browser with the Draft, for this Game only.
+const quiz = ref<LoadedQuiz>();
+watch(
+  gameCode,
+  (code) => {
+    quiz.value = code ? loadSavedQuiz(code) : undefined;
+  },
+  { immediate: true },
+);
+
+function setQuiz(next: LoadedQuiz) {
+  quiz.value = next;
+  saveQuiz(gameCode.value, next);
+}
+
+/** Loads a Quiz, or moves within it: either way the Draft becomes the Question it's at. */
+function playFrom(next: LoadedQuiz) {
+  setQuiz(next);
+  clearDraft();
+  draftKey.value += 1;
+}
+
+function removeQuiz() {
+  quiz.value = undefined;
+  clearSavedQuiz();
+}
+
 // The Draft: kept in this browser until it's sent, so a refresh doesn't lose it.
 const draftKey = ref(0);
 const draft = ref<QuestionDraft>();
@@ -77,6 +114,7 @@ watch(
     if (!showEditor.value || !state.value) return;
     draft.value =
       loadDraft(gameCode.value) ??
+      draftFromQuiz(quiz.value, state.value.nextSettings) ??
       newDraft(state.value.nextSettings, question.value?.setup.answerType);
   },
   { immediate: true },
@@ -84,6 +122,8 @@ watch(
 const sendError = ref<string>();
 
 function startOver() {
+  // A blank Draft means the Host's own Question, not the Quiz's again.
+  if (quiz.value) setQuiz(moveTo(quiz.value, null));
   clearDraft();
   draftKey.value += 1;
 }
@@ -113,6 +153,7 @@ async function act(action: () => Promise<{ ok: true } | { ok: false; error: Clie
 
 async function create() {
   clearDraft();
+  clearSavedQuiz();
   await act(() => session.createGame());
 }
 
@@ -125,6 +166,7 @@ async function send(request: OpenQuestionRequest) {
     sendError.value = errorMessage(res.error);
     return;
   }
+  if (quiz.value) setQuiz(afterSending(quiz.value));
   clearDraft();
   draftKey.value += 1;
   editing.value = false;
@@ -139,7 +181,10 @@ const toggleLeaderboard = () =>
   act(() => session.setLeaderboardShown(!state.value?.leaderboardShown));
 
 async function end() {
-  if (await act(() => session.endGame())) clearDraft();
+  if (await act(() => session.endGame())) {
+    clearDraft();
+    clearSavedQuiz();
+  }
 }
 
 function hostAnother() {
@@ -185,6 +230,13 @@ function hostAnother() {
         <LeaderboardTable v-if="state.leaderboardShown" heading-hidden :entries="state.teams" />
         <template v-else>
           <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
+          <QuizPanel
+            v-if="showEditor"
+            :quiz="quiz"
+            @load="playFrom"
+            @move="(position) => quiz && playFrom(moveTo(quiz, position))"
+            @remove="removeQuiz"
+          />
           <QuestionEditor
             v-if="showEditor && draft"
             :key="draftKey"

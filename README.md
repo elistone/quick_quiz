@@ -25,6 +25,10 @@ docker run -d -p 3000:3000 -v quick-quiz-data:/data ghcr.io/elistone/quick_quiz:
 
 See [docs/self-hosting.md](docs/self-hosting.md) for tags, configuration, reverse proxies and upgrades.
 
+## Play a quiz from a file
+
+On the Host Screen, choose **Load a quiz** and pick a JSON file. The format is in [docs/specs/quiz-import.md](docs/specs/quiz-import.md#the-file).
+
 ## Docs
 
 - Vocabulary: [GLOSSARY.md](GLOSSARY.md)

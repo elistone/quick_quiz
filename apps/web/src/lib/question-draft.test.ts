@@ -1,6 +1,6 @@
-import { DEFAULT_QUESTION_SETTINGS } from '@quick-quiz/game';
+import { DEFAULT_QUESTION_SETTINGS, firstLetter } from '@quick-quiz/game';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { checkDraft, firstLetter, newDraft, type QuestionDraft } from './question-draft.ts';
+import { checkDraft, newDraft, type QuestionDraft } from './question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from './saved-draft.ts';
 import { clockOffset, msUntil } from './server-clock.ts';
 
