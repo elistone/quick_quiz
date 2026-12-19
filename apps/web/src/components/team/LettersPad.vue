@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import BaseButton from '../ui/BaseButton.vue';
 
-const { disabled, chosen } = defineProps<{
-  /** Locked: answered already, or not Open. */
+const { disabled } = defineProps<{
+  /** True while an answer is on its way. */
   disabled?: boolean;
-  /** This Team's answer, if it gave one. */
-  chosen?: string | null | undefined;
 }>();
 
 const emit = defineEmits<{ answer: [letter: string] }>();
@@ -21,7 +19,6 @@ const rows = [
 ];
 
 const label = (key: string) => (key.length === 2 ? `${key[0] ?? ''}/${key[1] ?? ''}` : key);
-const isChosen = (key: string) => chosen != null && key.includes(chosen);
 </script>
 
 <template>
@@ -31,10 +28,8 @@ const isChosen = (key: string) => chosen != null && key.includes(chosen);
         v-for="key in row"
         :key="key"
         size="key"
-        :variant="isChosen(key) ? 'primary' : 'secondary'"
+        variant="key"
         :disabled="disabled"
-        :aria-pressed="isChosen(key)"
-        :class="isChosen(key) ? 'disabled:opacity-100' : ''"
         @click="emit('answer', key.charAt(0))"
       >
         {{ label(key) }}

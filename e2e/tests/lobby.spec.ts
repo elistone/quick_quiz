@@ -73,9 +73,10 @@ test('a Team can leave and come back, and the Host can remove it', async ({
   await host.getByRole('dialog').getByRole('button', { name: 'Apply' }).click();
   await expect(rascals.getByTestId('score')).toHaveText('4');
 
-  // Leaving asks first; the same name on the same phone gets the Score back.
-  await rascals.getByRole('button', { name: 'Leave game' }).click();
-  await rascals.getByRole('alertdialog').getByRole('button', { name: 'Leave game' }).click();
+  // Leaving is in the menu, with what it means; the same name on the same phone gets the Score back.
+  await rascals.getByRole('button', { name: 'Menu' }).click();
+  await expectAccessible(rascals);
+  await rascals.getByRole('dialog').getByRole('button', { name: 'Leave game' }).click();
   await expect(teamItem(host, 'Quiz Rascals')).toContainText('away');
   await joinAs(rascals, 'quiz rascals', gameCode);
   await expect(rascals.getByTestId('team-name')).toHaveText('Quiz Rascals');

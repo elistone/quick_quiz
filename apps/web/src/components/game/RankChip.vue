@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-const { rank } = defineProps<{ rank: number }>();
+const { rank, own } = defineProps<{
+  rank: number;
+  /** On the viewer's own highlighted row, where gold wouldn't show. */
+  own?: boolean;
+}>();
 
-const tone = computed(
-  () =>
-    ({
-      1: 'bg-highlight text-on-highlight',
-      2: 'bg-silver text-on-highlight',
-      3: 'bg-bronze text-on-highlight',
-    })[rank] ?? 'bg-surface-sunken text-fg',
+const tone = computed(() =>
+  own
+    ? 'bg-accent-fg text-accent'
+    : ({
+        1: 'bg-highlight text-on-highlight',
+        2: 'bg-silver text-on-highlight',
+        3: 'bg-bronze text-on-highlight',
+      }[rank] ?? 'bg-surface-sunken text-fg'),
 );
 </script>
 

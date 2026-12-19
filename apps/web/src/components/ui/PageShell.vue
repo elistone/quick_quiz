@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { ChevronLeft } from '@lucide/vue';
 import { RouterLink } from 'vue-router';
+import StageBackdrop from './StageBackdrop.vue';
 
 const {
   width = 'narrow',
   title,
   back,
+  stage,
   bare,
 } = defineProps<{
   /** `narrow` for phone-first Team screens, `wide` for the Host Screen. */
   width?: 'narrow' | 'wide';
   /** The screen's name, shown in the app bar as its heading. */
   title?: string | undefined;
-  /** Show a Back button to the start screen. Leave it out during a Game, so nobody quits by accident. */
-  back?: boolean;
-  /** No app bar, on the stage colour: the start screen. */
+  /**
+   * Show a Back button: to the start screen, or running this instead. Leave it out
+   * during a Game, so nobody quits by accident.
+   */
+  back?: boolean | (() => void);
+  /** The stage behind everything, under a see-through app bar: Team screens. */
+  stage?: boolean;
+  /** No app bar: the start screen. */
   bare?: boolean;
 }>();
 </script>
@@ -22,16 +29,30 @@ const {
 <template>
   <!-- An app screen: the bar and any side pane stay put, only the content scrolls. -->
   <div
-    class="flex h-dvh flex-col overflow-hidden"
-    :class="bare ? 'bg-stage text-stage-fg' : 'bg-bg text-fg'"
+    class="relative flex h-dvh flex-col overflow-hidden text-fg"
+    :class="stage ? 'bg-linear-to-b from-stage to-bg' : 'bg-bg'"
   >
-    <header v-if="!bare" class="shrink-0 bg-stage pt-[env(safe-area-inset-top)] text-stage-fg">
+    <StageBackdrop v-if="stage" />
+    <header
+      v-if="!bare"
+      class="relative shrink-0 pt-[env(safe-area-inset-top)] text-stage-fg"
+      :class="stage ? '' : 'bg-stage'"
+    >
       <div
         class="flex min-h-16 items-center gap-3 px-3"
         :class="width === 'wide' ? 'lg:px-6' : 'mx-auto max-w-md'"
       >
+        <button
+          v-if="typeof back === 'function'"
+          type="button"
+          aria-label="Back"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-highlight active:scale-95"
+          @click="back()"
+        >
+          <ChevronLeft class="size-7" aria-hidden="true" />
+        </button>
         <RouterLink
-          v-if="back"
+          v-else-if="back"
           to="/"
           aria-label="Back"
           class="flex size-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-highlight active:scale-95"

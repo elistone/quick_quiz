@@ -47,7 +47,7 @@ test('Teams answer, score and see the Leaderboard over a full round', async ({
 
   await rascals.getByRole('button', { name: 'B', exact: true }).click();
   await expect(rascals.getByText('Locked in: B')).toBeVisible();
-  await expect(rascals.getByRole('button', { name: 'A', exact: true })).toBeDisabled();
+  await expect(rascals.getByRole('button', { name: 'A', exact: true })).toHaveCount(0);
   await owls.getByRole('button', { name: 'D', exact: true }).click();
   await expect(owls.getByText('Locked in: D')).toBeVisible();
 

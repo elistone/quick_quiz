@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-const {
-  msLeft,
-  totalMs,
-  size = 'md',
-} = defineProps<{
+const { msLeft, totalMs } = defineProps<{
   msLeft: number;
   /** The Question's whole timer. */
   totalMs: number;
-  /** `lg` for the Host Screen, read from across the room. */
-  size?: 'md' | 'lg';
 }>();
 
 const secondsLeft = computed(() => Math.ceil(msLeft / 1000));
@@ -21,11 +15,11 @@ const nearlyOut = computed(() => secondsLeft.value <= 5);
 const ticking = computed(() => nearlyOut.value && msLeft > 0);
 </script>
 
+<!-- For the Host Screen, read from across the room. Phones use CountdownRing. -->
 <template>
   <div class="flex items-center gap-3">
     <div
-      class="flex-1 overflow-hidden rounded-full bg-surface-sunken"
-      :class="size === 'lg' ? 'h-6' : 'h-4'"
+      class="h-6 flex-1 overflow-hidden rounded-full bg-surface-sunken"
       role="progressbar"
       aria-label="Time left"
       :aria-valuemin="0"
@@ -40,10 +34,9 @@ const ticking = computed(() => nearlyOut.value && msLeft > 0);
       />
     </div>
     <span
-      class="flex shrink-0 items-center justify-center rounded-2xl font-black tabular-nums"
+      class="flex h-20 min-w-24 shrink-0 items-center justify-center rounded-2xl px-3 text-5xl font-black tabular-nums"
       :class="[
         nearlyOut ? 'bg-danger text-danger-fg' : 'bg-highlight text-on-highlight',
-        size === 'lg' ? 'h-20 min-w-24 px-3 text-5xl' : 'h-11 min-w-14 px-2 text-2xl',
         ticking ? 'animate-tick' : '',
       ]"
       aria-hidden="true"

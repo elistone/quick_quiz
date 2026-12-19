@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import BaseButton from '@/components/ui/BaseButton.vue';
+import InstallButton from '@/components/ui/InstallButton.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import { optionHue } from '@/lib/hues.ts';
 
@@ -14,7 +15,7 @@ const tiles = [
 </script>
 
 <template>
-  <PageShell bare>
+  <PageShell bare stage>
     <div class="flex flex-1 flex-col justify-center gap-10">
       <div class="mx-auto grid grid-cols-2 gap-4" aria-hidden="true">
         <span v-for="(tile, index) in tiles" :key="tile.letter" :class="tile.tilt" class="block">
@@ -38,6 +39,7 @@ const tiles = [
       <BaseButton as-child size="lg" variant="stage" block>
         <RouterLink to="/host">Host a game</RouterLink>
       </BaseButton>
+      <InstallButton />
     </div>
   </PageShell>
 </template>

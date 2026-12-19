@@ -12,7 +12,7 @@ const meta = {
   render: (args) => ({
     components: { TeamQuestion },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><TeamQuestion v-bind="args" /></div>',
+    template: '<div class="flex min-h-160 max-w-md flex-col"><TeamQuestion v-bind="args" /></div>',
   }),
 } satisfies Meta<typeof TeamQuestion>;
 
@@ -32,7 +32,21 @@ export const LockedIn: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('status')).toHaveTextContent('Locked in: B');
-    await expect(canvas.getByRole('button', { name: 'A' })).toBeDisabled();
+    await expect(canvas.queryByRole('button')).toBeNull();
+  },
+};
+
+export const Sending: Story = {
+  args: { pending: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: 'A' })).toBeDisabled();
+  },
+};
+
+export const SendingAsTimeRunsOut: Story = {
+  args: { pending: true, msLeft: 0 },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Sending…');
   },
 };
 
@@ -51,6 +65,11 @@ export const ReadAloudNumbers: Story = {
 
 export const TimeUpWithoutAnswering: Story = {
   args: { question: teamQuestion({ status: 'closed' }), msLeft: 0 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Time’s up!');
+    await expect(canvas.queryByRole('button')).toBeNull();
+  },
 };
 
 export const Refused: Story = {
@@ -70,7 +89,8 @@ const revealBase = {
   render: (args) => ({
     components: { TeamRevealCard },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><TeamRevealCard v-bind="args" /></div>',
+    template:
+      '<div class="flex min-h-160 max-w-md flex-col p-4"><TeamRevealCard v-bind="args" /></div>',
   }),
 } satisfies StoryObj<typeof TeamRevealCard>;
 
@@ -123,7 +143,7 @@ const headerBase = {
   render: (args) => ({
     components: { ScoreHeader },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><ScoreHeader v-bind="args" /></div>',
+    template: '<div class="max-w-md bg-stage"><ScoreHeader v-bind="args" /></div>',
   }),
 } satisfies StoryObj<typeof ScoreHeader>;
 

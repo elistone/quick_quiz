@@ -19,7 +19,7 @@ const place = computed(() => `${String(rank)}${suffixes[ordinals.select(rank)]}`
 <template>
   <div
     role="group"
-    class="flex items-center gap-3 min-w-0 flex-1 bg-stage text-stage-fg"
+    class="flex items-center gap-3 min-w-0 flex-1 text-stage-fg"
     aria-label="Your team"
     data-testid="score-header"
   >

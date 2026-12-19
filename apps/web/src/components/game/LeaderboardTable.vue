@@ -41,29 +41,29 @@ function riseDelay(index: number): string {
     >
       No teams yet.
     </p>
-    <table v-else class="w-full table-fixed border-separate border-spacing-y-2 text-lg">
-      <thead class="text-left text-sm text-fg-muted">
-        <tr>
-          <th scope="col" class="w-14 px-3 font-semibold">Rank</th>
-          <th scope="col" class="px-2 font-semibold">Team</th>
-          <th scope="col" class="w-20 pr-5 text-right font-semibold">Score</th>
+    <!-- Rows are flex boxes so each paints as one piece; the roles keep it a table for screen readers. -->
+    <table v-else role="table" class="block text-lg">
+      <thead role="rowgroup" class="block text-left text-sm text-fg-muted">
+        <tr role="row" class="flex items-center pb-2">
+          <th role="columnheader" scope="col" class="w-14 px-3 font-semibold">Rank</th>
+          <th role="columnheader" scope="col" class="flex-1 px-2 font-semibold">Team</th>
+          <th role="columnheader" scope="col" class="w-20 pr-5 text-right font-semibold">Score</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup" class="flex flex-col gap-2">
         <tr
           v-for="(entry, index) in entries"
           :key="entry.id"
           :aria-current="entry.id === highlightTeamId ? 'true' : undefined"
-          class="animate-rise"
-          :class="
-            entry.id === highlightTeamId
-              ? 'bg-accent text-accent-fg [&>td:not(:last-child)]:shadow-[1px_0_0_var(--qq-accent)]'
-              : 'bg-surface'
-          "
+          role="row"
+          class="flex animate-rise items-center rounded-2xl"
+          :class="entry.id === highlightTeamId ? 'bg-accent text-accent-fg' : 'bg-surface'"
           :style="{ animationDelay: riseDelay(index) }"
         >
-          <td class="rounded-l-2xl py-2.5 pl-3"><RankChip :rank="entry.rank" /></td>
-          <td class="px-2 py-2.5">
+          <td role="cell" class="w-14 shrink-0 py-2.5 pl-3">
+            <RankChip :rank="entry.rank" :own="entry.id === highlightTeamId" />
+          </td>
+          <td role="cell" class="min-w-0 flex-1 px-2 py-2.5">
             <span class="flex items-center gap-3">
               <TeamBadge :name="entry.name" />
               <span class="min-w-0 wrap-anywhere">
@@ -73,7 +73,10 @@ function riseDelay(index: number): string {
               </span>
             </span>
           </td>
-          <td class="rounded-r-2xl py-2.5 pr-5 text-right text-2xl font-black tabular-nums">
+          <td
+            role="cell"
+            class="w-20 shrink-0 py-2.5 pr-5 text-right text-2xl font-black tabular-nums"
+          >
             {{ entry.score }}
           </td>
         </tr>
