@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import TeamBadge from '../ui/TeamBadge.vue';
 
 const { name, score, rank } = defineProps<{ name: string; score: number; rank: number }>();
 
@@ -17,18 +18,26 @@ const place = computed(() => `${String(rank)}${suffixes[ordinals.select(rank)]}`
 
 <template>
   <header
-    class="flex items-center gap-4 rounded-2xl bg-surface px-4 py-3"
+    class="flex items-center gap-3 rounded-2xl bg-stage p-2 pr-4 text-stage-fg"
     aria-label="Your team"
     data-testid="score-header"
   >
-    <span class="min-w-0 flex-1 truncate font-bold" data-testid="team-name">{{ name }}</span>
+    <TeamBadge :name="name" />
+    <span class="min-w-0 flex-1 leading-tight font-bold wrap-anywhere" data-testid="team-name">{{
+      name
+    }}</span>
     <span class="text-right">
-      <span class="block text-xs font-semibold text-fg-muted uppercase">Place</span>
-      <span class="font-mono text-lg font-bold">{{ place }}</span>
+      <span class="block text-xs font-semibold">Place</span>
+      <span class="text-xl font-black">{{ place }}</span>
     </span>
     <span class="text-right">
-      <span class="block text-xs font-semibold text-fg-muted uppercase">Score</span>
-      <span class="font-mono text-lg font-bold tabular-nums" data-testid="score">{{ score }}</span>
+      <span class="block text-xs font-semibold">Score</span>
+      <span
+        :key="score"
+        class="block animate-pop text-xl font-black text-highlight tabular-nums"
+        data-testid="score"
+        >{{ score }}</span
+      >
     </span>
   </header>
 </template>

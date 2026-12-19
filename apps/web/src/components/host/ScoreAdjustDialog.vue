@@ -53,16 +53,18 @@ function apply() {
 <template>
   <DialogRoot v-model:open="open">
     <DialogTrigger as-child>
-      <BaseButton variant="ghost" class="min-h-9 px-2 text-sm">
+      <BaseButton variant="ghost" size="sm">
         Adjust<span class="sr-only"> {{ teamName }}’s score</span>
       </BaseButton>
     </DialogTrigger>
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 bg-black/50" />
+      <DialogOverlay class="fixed inset-0 bg-black/60" />
       <DialogContent
         class="fixed top-1/2 left-1/2 flex w-[min(28rem,calc(100vw-2rem))] -translate-1/2 flex-col gap-4 rounded-3xl bg-surface p-6 text-fg shadow-xl"
       >
-        <DialogTitle class="text-xl font-bold">Adjust {{ teamName }}’s score</DialogTitle>
+        <DialogTitle class="text-2xl font-extrabold tracking-tight"
+          >Adjust {{ teamName }}’s score</DialogTitle
+        >
         <DialogDescription class="text-fg-muted">
           Their score is {{ score }}. Add points, or use a minus sign to take them away.
         </DialogDescription>

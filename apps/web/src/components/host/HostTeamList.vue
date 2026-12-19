@@ -4,6 +4,7 @@ import type { LeaderboardEntry } from '@quick-quiz/game';
 import { computed } from 'vue';
 import BaseButton from '../ui/BaseButton.vue';
 import ConfirmDialog from '../ui/ConfirmDialog.vue';
+import TeamBadge from '../ui/TeamBadge.vue';
 import ScoreAdjustDialog from './ScoreAdjustDialog.vue';
 
 const { teams, answeredTeamIds } = defineProps<{
@@ -20,7 +21,7 @@ const answered = computed(() => new Set(answeredTeamIds));
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="host-teams-heading">
-    <h2 id="host-teams-heading" class="text-lg font-semibold">
+    <h2 id="host-teams-heading" class="text-lg font-extrabold">
       Teams <span class="text-fg-muted">({{ teams.length }})</span>
     </h2>
     <p
@@ -29,20 +30,18 @@ const answered = computed(() => new Set(answeredTeamIds));
     >
       Waiting for teams to join…
     </p>
-    <ul v-else class="flex flex-col gap-2">
+    <TransitionGroup v-else tag="ul" name="rank" class="flex flex-col gap-2">
       <li
         v-for="team in teams"
         :key="team.id"
-        class="flex items-center gap-3 rounded-2xl border border-border py-2 pr-2 pl-4"
-        :class="team.connected ? 'bg-surface' : 'border-dashed bg-surface-sunken'"
+        class="flex flex-wrap items-center gap-x-3 rounded-2xl border-2 p-2"
+        :class="
+          team.connected ? 'border-transparent bg-surface' : 'border-dashed border-border-strong'
+        "
       >
-        <span
-          class="size-2.5 shrink-0 rounded-full"
-          :class="team.connected ? 'bg-success' : 'bg-fg-muted'"
-          aria-hidden="true"
-        />
+        <TeamBadge :name="team.name" />
         <span class="min-w-0 flex-1">
-          <span class="block truncate font-semibold">{{ team.name }}</span>
+          <span class="block font-bold wrap-anywhere">{{ team.name }}</span>
           <span class="flex flex-wrap gap-x-2 text-sm">
             <span
               v-if="answeredTeamIds && answered.has(team.id)"
@@ -54,32 +53,34 @@ const answered = computed(() => new Set(answeredTeamIds));
             <span v-if="!team.connected" class="text-fg-muted">away</span>
           </span>
         </span>
-        <span class="w-10 text-right font-mono font-bold tabular-nums">
+        <span class="text-right text-xl font-black tabular-nums">
           {{ team.score }}<span class="sr-only"> points</span>
         </span>
-        <ScoreAdjustDialog
-          :team-name="team.name"
-          :score="team.score"
-          @apply="(delta) => emit('adjust', team.id, delta)"
-        />
-        <ConfirmDialog
-          :title="`Remove ${team.name}?`"
-          description="Their score is lost. They can join again, starting from 0."
-          confirm-label="Remove team"
-          @confirm="emit('remove', team.id)"
-        >
-          <template #trigger>
-            <BaseButton
-              variant="ghost"
-              class="min-h-9 px-2"
-              :aria-label="`Remove ${team.name}`"
-              title="Remove team"
-            >
-              <UserX class="size-4" aria-hidden="true" />
-            </BaseButton>
-          </template>
-        </ConfirmDialog>
+        <span class="ml-auto flex">
+          <ScoreAdjustDialog
+            :team-name="team.name"
+            :score="team.score"
+            @apply="(delta) => emit('adjust', team.id, delta)"
+          />
+          <ConfirmDialog
+            :title="`Remove ${team.name}?`"
+            description="Their score is lost. They can join again, starting from 0."
+            confirm-label="Remove team"
+            @confirm="emit('remove', team.id)"
+          >
+            <template #trigger>
+              <BaseButton
+                variant="ghost"
+                size="sm"
+                :aria-label="`Remove ${team.name}`"
+                title="Remove team"
+              >
+                <UserX class="size-4" aria-hidden="true" />
+              </BaseButton>
+            </template>
+          </ConfirmDialog>
+        </span>
       </li>
-    </ul>
+    </TransitionGroup>
   </section>
 </template>

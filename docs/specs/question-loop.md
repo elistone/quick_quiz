@@ -50,7 +50,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 
 ## What the room and the phones see
 
-- **While the Host writes a Draft**, the Host Screen hides the answer by default (the Answer Text, answer letter or number is blurred, and the correct option is not marked), because the room may be watching. The Host can untick "Hide answers from the room" to check them.
+- **While the Host writes a Draft**, the Host Screen hides the answer by default (the Answer Text, answer letter or number shows as dots, and the correct option is not marked), because the room may be watching. The Host can untick "Hide answers from the room" to check them.
 - **While Open or Closed, the Host Screen** shows which Teams have answered, never what they answered, and never the answer.
 - **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
 - **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.

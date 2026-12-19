@@ -36,14 +36,16 @@ const yourAnswer = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-4" :aria-label="`Question ${String(question.number)}`">
+  <section class="flex flex-col gap-3" :aria-label="`Question ${String(question.number)}`">
     <p
       v-if="question.evilMode"
-      class="rounded-2xl border-2 border-danger px-4 py-2 text-center font-semibold"
+      class="rounded-2xl bg-wrong px-4 py-2 text-center font-bold text-on-hue"
     >
       😈 Evil Mode: wrong answers lose points
     </p>
-    <p v-if="question.text" class="text-2xl font-bold break-words">{{ question.text }}</p>
+    <p v-if="question.text" class="text-2xl leading-tight font-extrabold break-words">
+      {{ question.text }}
+    </p>
     <p v-else class="text-lg text-fg-muted">Listen to the Host for the question.</p>
 
     <CountdownBar
@@ -52,7 +54,7 @@ const yourAnswer = computed(() => {
       :total-ms="question.timerSeconds * 1000"
     />
 
-    <div role="status" class="min-h-7 text-lg font-semibold">
+    <div role="status" class="text-lg font-bold empty:-mb-3">
       <p v-if="yourAnswer !== null" class="flex items-center gap-2">
         <Lock class="size-5" aria-hidden="true" />Locked in: {{ yourAnswer }}
       </p>

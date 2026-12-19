@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { optionHue } from '@/lib/hues.ts';
+
 const { gameCode, joinUrl, compact } = defineProps<{
   gameCode: string;
   /** Full link Teams can open to join with the code pre-filled. */
@@ -10,27 +12,33 @@ const { gameCode, joinUrl, compact } = defineProps<{
 
 <template>
   <section
-    class="flex flex-col items-center rounded-3xl bg-surface text-center shadow-sm"
-    :class="compact ? 'gap-1 p-4' : 'gap-3 p-8'"
+    class="flex flex-col items-center rounded-3xl bg-stage text-center text-stage-fg"
+    :class="compact ? 'gap-2 p-4' : 'gap-5 px-4 py-8 sm:px-8'"
     aria-labelledby="game-code-heading"
   >
-    <h2
-      id="game-code-heading"
-      class="font-semibold text-fg-muted"
-      :class="compact ? 'text-sm' : 'text-lg'"
-    >
+    <h2 id="game-code-heading" class="font-bold" :class="compact ? 'text-sm' : 'text-xl'">
       Join with Game Code
     </h2>
     <p
-      class="font-mono font-extrabold text-fg"
-      :class="compact ? 'text-4xl tracking-[0.2em]' : 'text-7xl tracking-[0.25em] sm:text-8xl'"
+      class="flex font-black"
+      :class="compact ? 'gap-1.5 text-3xl' : 'gap-2 text-5xl sm:gap-4 sm:text-8xl'"
       :aria-label="gameCode.split('').join(' ')"
       data-testid="game-code"
     >
-      {{ gameCode }}
+      <span
+        v-for="(letter, index) in gameCode"
+        :key="index"
+        class="flex animate-pop items-center justify-center text-on-hue shadow-[inset_0_-0.3rem_0_rgb(10_10_50/0.25)]"
+        :class="[
+          optionHue(index),
+          compact ? 'size-12 rounded-xl' : 'size-18 rounded-2xl sm:size-32 sm:rounded-3xl',
+        ]"
+        :style="{ animationDelay: `${String(index * 90)}ms` }"
+        >{{ letter }}</span
+      >
     </p>
-    <p class="text-fg-muted" :class="compact ? 'text-sm' : ''">
-      or go to <span class="font-semibold break-all text-fg">{{ joinUrl }}</span>
+    <p :class="compact ? 'text-sm' : 'text-lg'">
+      or go to <span class="font-bold break-all text-highlight">{{ joinUrl }}</span>
     </p>
   </section>
 </template>

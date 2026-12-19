@@ -2,8 +2,8 @@
 import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'md' | 'lg' | 'xl';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'tile';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'key' | 'xl';
 
 const {
   variant = 'primary',
@@ -14,8 +14,9 @@ const {
   type = 'button',
   disabled,
 } = defineProps<{
+  /** `tile` takes its fill from the caller, such as an option's hue. */
   variant?: ButtonVariant;
-  /** `xl` is for Team answer pads: big, thumb-sized targets. */
+  /** `key` and `xl` are for Team answer pads: big, thumb-sized targets. */
   size?: ButtonSize;
   block?: boolean;
   as?: string;
@@ -26,20 +27,23 @@ const {
 }>();
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
-  secondary: 'border border-border bg-surface text-fg hover:bg-surface-sunken',
-  ghost: 'text-fg hover:bg-surface-sunken',
-  danger: 'bg-danger text-danger-fg hover:opacity-90',
+  primary: 'chunky bg-accent text-accent-fg hover:bg-accent-hover',
+  secondary: 'chunky border-2 border-border bg-surface text-fg hover:bg-surface-sunken',
+  ghost: 'text-fg transition-colors hover:bg-surface-sunken',
+  danger: 'chunky bg-danger text-danger-fg hover:opacity-90',
+  tile: 'chunky text-on-hue',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
+  sm: 'min-h-9 px-2 text-sm',
   md: 'min-h-11 px-4 text-base',
   lg: 'min-h-14 px-6 text-lg',
-  xl: 'min-h-20 px-6 text-2xl',
+  key: 'min-h-[clamp(3.25rem,8.5dvh,5rem)] text-2xl',
+  xl: 'min-h-18 px-5 text-2xl',
 };
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors select-none',
+  'inline-flex items-center justify-center gap-2 rounded-2xl font-bold select-none',
   'disabled:cursor-not-allowed disabled:opacity-50',
   variantClasses[variant],
   sizeClasses[size],

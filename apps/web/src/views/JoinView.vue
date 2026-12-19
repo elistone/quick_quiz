@@ -51,7 +51,7 @@ async function join(request: JoinGameRequest) {
 
 <template>
   <PageShell>
-    <h1 class="text-3xl font-extrabold tracking-tight">Join a game</h1>
+    <h1 class="text-4xl font-black tracking-tight">Join a game</h1>
     <JoinGameForm
       :initial-game-code="initialGameCode"
       :pending="pending"

@@ -33,7 +33,7 @@ function send() {
 <template>
   <div class="flex flex-col gap-3">
     <output
-      class="flex min-h-20 items-center justify-end rounded-2xl border border-border bg-surface px-5 font-mono text-4xl font-bold tabular-nums break-all"
+      class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-black tabular-nums break-all"
       aria-live="polite"
       :aria-label="shown ? `Your answer: ${shown}` : 'Your answer: nothing typed yet'"
     >
@@ -43,16 +43,15 @@ function send() {
       <BaseButton
         v-for="digit in ['1', '2', '3', '4', '5', '6', '7', '8', '9']"
         :key="digit"
-        size="xl"
+        size="key"
         variant="secondary"
-        class="font-mono"
         :disabled="disabled || full"
         @click="press(digit)"
       >
         {{ digit }}
       </BaseButton>
       <BaseButton
-        size="xl"
+        size="key"
         variant="secondary"
         aria-label="Delete last digit"
         :disabled="disabled || !typed"
@@ -60,16 +59,10 @@ function send() {
       >
         <Delete class="size-7" aria-hidden="true" />
       </BaseButton>
-      <BaseButton
-        size="xl"
-        variant="secondary"
-        class="font-mono"
-        :disabled="disabled || full"
-        @click="press('0')"
-      >
+      <BaseButton size="key" variant="secondary" :disabled="disabled || full" @click="press('0')">
         0
       </BaseButton>
-      <BaseButton size="xl" :disabled="disabled || !typed" @click="send">Send</BaseButton>
+      <BaseButton size="key" :disabled="disabled || !typed" @click="send">Send</BaseButton>
     </div>
   </div>
 </template>
