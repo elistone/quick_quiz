@@ -23,13 +23,13 @@ Pin an exact version in production; `1` follows patch and minor updates.
 
 ## Configuration
 
-| Variable             | Default   | Purpose                                                                                           |
-| -------------------- | --------- | ------------------------------------------------------------------------------------------------- |
-| `PORT`               | `3000`    | Port to listen on                                                                                 |
-| `HOST`               | `0.0.0.0` | Interface to listen on                                                                            |
-| `LOG_LEVEL`          | `info`    | `fatal`, `error`, `warn`, `info`, `debug`                                                         |
-| `QQ_TRUST_PROXY`     | `false`   | Set to `true` **only** behind your own reverse proxy, so per-address limits use `X-Forwarded-For` |
-| `QQ_ALLOWED_ORIGINS` | _(none)_  | Comma-separated extra browser origins allowed to connect, e.g. `https://quiz.example.org`         |
+| Variable             | Default   | Purpose                                                                                        |
+| -------------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| `PORT`               | `3000`    | Port to listen on                                                                              |
+| `HOST`               | `0.0.0.0` | Interface to listen on                                                                         |
+| `LOG_LEVEL`          | `info`    | `fatal`, `error`, `warn`, `info`, `debug`                                                      |
+| `QQ_TRUST_PROXY`     | `false`   | How many of **your own** reverse proxies are in front: `true` for one, or a number such as `2` |
+| `QQ_ALLOWED_ORIGINS` | _(none)_  | Comma-separated extra browser origins allowed to connect, e.g. `https://quiz.example.org`      |
 
 `QQ_STATIC_DIR` and `QQ_VERSION` are set by the image; leave them alone.
 
@@ -50,7 +50,7 @@ location / {
 }
 ```
 
-With that in place, set `QQ_TRUST_PROXY=true`. Without it, every player appears to come from the proxy's address, and the limit of 5 live Games per address applies to everyone together.
+With that in place, set `QQ_TRUST_PROXY=true`. If two proxies each add to `X-Forwarded-For` (say a CDN in front of nginx), set it to `2`. Only the entries your proxies added are trusted, so clients can't fake an address. Without it, every player appears to come from the proxy's address, and the limit of 5 live Games per address applies to everyone together.
 
 ## Data, restarts and upgrades
 

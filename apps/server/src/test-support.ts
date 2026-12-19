@@ -26,14 +26,18 @@ export async function startServer(options: ServerOptions = {}) {
 
 export function connect(
   url: string,
-  { auth = { protocolVersion: PROTOCOL_VERSION }, origin }: { auth?: object; origin?: string } = {},
+  {
+    auth = { protocolVersion: PROTOCOL_VERSION },
+    origin,
+    headers = {},
+  }: { auth?: object; origin?: string; headers?: Record<string, string> } = {},
 ): Promise<Client> {
   const socket: Client = connectClient(url, {
     auth,
     transports: ['websocket'],
     reconnection: false,
     forceNew: true,
-    ...(origin ? { extraHeaders: { origin } } : {}),
+    extraHeaders: { ...headers, ...(origin ? { origin } : {}) },
   });
   cleanups.push(() => void socket.disconnect());
   return new Promise((resolve, reject) => {

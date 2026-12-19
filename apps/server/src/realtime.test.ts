@@ -178,6 +178,30 @@ describe('abuse resistance', () => {
     expect(await third.emitWithAck('host:create')).toEqual({ ok: false, error: 'rate-limited' });
   });
 
+  it('ignores addresses a client adds to X-Forwarded-For itself', async () => {
+    const { url } = await startServer({ maxGamesPerAddress: 1, trustedProxies: 1 });
+    // The proxy appends the real address after whatever the client sent.
+    const from = (forged: string, real: string) =>
+      connect(url, { headers: { 'x-forwarded-for': `${forged}, ${real}` } });
+
+    const first = await from('1.1.1.1', '203.0.113.7');
+    expect((await first.emitWithAck('host:create')).ok).toBe(true);
+    const second = await from('2.2.2.2', '203.0.113.7');
+    expect(await second.emitWithAck('host:create')).toEqual({ ok: false, error: 'rate-limited' });
+    const neighbour = await from('1.1.1.1', '203.0.113.8');
+    expect((await neighbour.emitWithAck('host:create')).ok).toBe(true);
+  });
+
+  it('counts back past several proxies of your own', async () => {
+    const { url } = await startServer({ maxGamesPerAddress: 1, trustedProxies: 2 });
+    const from = (chain: string) => connect(url, { headers: { 'x-forwarded-for': chain } });
+
+    const first = await from('203.0.113.7, 10.0.0.1');
+    expect((await first.emitWithAck('host:create')).ok).toBe(true);
+    const neighbour = await from('203.0.113.8, 10.0.0.1');
+    expect((await neighbour.emitWithAck('host:create')).ok).toBe(true);
+  });
+
   it('rate-limits a connection that floods requests', async () => {
     const { url } = await startServer({ rateLimit: { max: 3, windowMs: 60_000 } });
     const flooder = await connect(url);
