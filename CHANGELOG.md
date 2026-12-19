@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-alpha.3](https://github.com/elistone/quick_quiz/compare/v1.0.0-alpha.2...v1.0.0-alpha.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** replace old copies of ws, glob and minimatch ([f75665b](https://github.com/elistone/quick_quiz/commit/f75665b385fe62e45024049d01e0373b8d55e86e))
+
 ## [1.0.0-alpha.2](https://github.com/elistone/quick_quiz/compare/v1.0.0-alpha.1...v1.0.0-alpha.2) (2026-12-19)
 
 
