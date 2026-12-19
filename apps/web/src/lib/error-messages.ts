@@ -10,6 +10,7 @@ const messages: Record<ClientErrorCode, string> = {
   'game-ended': 'That game has ended.',
   'game-full': 'That game is full.',
   'name-taken': 'Another team in this game already has that name.',
+  'team-not-found': 'That team is no longer in the game.',
   'invalid-question': 'Check the question: it needs an answer, and every option needs text.',
   'question-in-progress': 'Reveal or cancel the current question first.',
   'no-question': 'There’s no question to do that to right now.',

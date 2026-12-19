@@ -69,7 +69,8 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - Phones receive public fields only: Team id (not a secret; the lobby already shows it), name, Score, rank, away.
 - Each phone always shows its own Score and rank in a header, updated after each reveal and Score Adjustment.
 - The Host can make a Score Adjustment (a whole number, up or down) at any time. It applies immediately. Mistakes in a Revealed Question are fixed this way.
-- A Team that leaves keeps its Score and stays on the Leaderboard, marked away.
+- A Team that leaves keeps its Score and stays on the Leaderboard, marked away. Joining the same Game from the same phone with the same Team name puts it back with its Score.
+- The Host can remove a Team, after confirming. Its Score and any answer in play are discarded, its name is free again and its rejoin token stops working. It may join again as a new Team from 0.
 
 ## Disconnects
 

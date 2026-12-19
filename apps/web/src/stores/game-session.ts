@@ -5,6 +5,7 @@ import type {
   JoinGameRequest,
   LobbyState,
   OpenQuestionRequest,
+  RemoveTeamRequest,
   TeamState,
 } from '@quick-quiz/game';
 import { defineStore } from 'pinia';
@@ -12,7 +13,15 @@ import { computed, ref } from 'vue';
 import type { ClientErrorCode } from '@/lib/error-messages.ts';
 import { connectSocket, createGameSocket, type GameSocket } from '@/lib/game-socket.ts';
 import { clockOffset } from '@/lib/server-clock.ts';
-import { clearSession, loadSession, saveSession, type Role } from '@/lib/saved-session.ts';
+import {
+  clearLeftSession,
+  clearSession,
+  findLeftSession,
+  loadSession,
+  saveLeftSession,
+  saveSession,
+  type Role,
+} from '@/lib/saved-session.ts';
 
 export type Connection = 'idle' | 'connecting' | 'connected' | 'reconnecting';
 export type ClientAck<T extends object = object> = Ack<T> | { ok: false; error: ClientErrorCode };
@@ -43,6 +52,8 @@ function defineGameSessionStore(role: Role) {
     const teamId = ref<string>();
     const connection = ref<Connection>('idle');
     const ended = ref(false);
+    /** The Host removed this Team from the Game (Team sessions only). */
+    const removed = ref(false);
     const saved = ref(loadSession(role));
 
     const me = computed(() => lobby.value?.teams.find((team) => team.id === teamId.value));
@@ -69,6 +80,13 @@ function defineGameSessionStore(role: Role) {
       created.on('team:state', (state) => {
         teamState.value = state;
         serverClockOffset.value = clockOffset(state.serverTime);
+      });
+      created.on('team:removed', () => {
+        forget();
+        lobby.value = undefined;
+        teamState.value = undefined;
+        teamId.value = undefined;
+        removed.value = true;
       });
       created.on('game:ended', () => {
         forget();
@@ -127,9 +145,28 @@ function defineGameSessionStore(role: Role) {
 
     async function joinGame(req: JoinGameRequest) {
       clearGameState();
+      // Coming back to a Game this phone left: be the same Team again, with its Score.
+      const left = findLeftSession(req.gameCode, req.teamName);
+      if (left) {
+        const back = await request((s) => s.emitWithAck('team:resume', left));
+        if (back.ok) {
+          ended.value = false;
+          removed.value = false;
+          lobby.value = back.lobby;
+          teamId.value = back.teamId;
+          remember(left.gameCode, left.token);
+          clearLeftSession();
+          return back;
+        }
+        if (['offline', 'protocol-mismatch', 'timeout', 'rate-limited'].includes(back.error)) {
+          return back;
+        }
+        clearLeftSession();
+      }
       const res = await request((s) => s.emitWithAck('team:join', req));
       if (res.ok) {
         ended.value = false;
+        removed.value = false;
         lobby.value = res.lobby;
         teamId.value = res.teamId;
         remember(res.lobby.gameCode, res.teamToken);
@@ -165,19 +202,28 @@ function defineGameSessionStore(role: Role) {
     const cancelQuestion = () => request((s) => s.emitWithAck('host:question:cancel'));
     const adjustScore = (req: AdjustScoreRequest) =>
       request((s) => s.emitWithAck('host:score:adjust', req));
+    const removeTeam = (req: RemoveTeamRequest) =>
+      request((s) => s.emitWithAck('host:team:remove', req));
     const setLeaderboardShown = (shown: boolean) =>
       request((s) => s.emitWithAck('host:leaderboard', { shown }));
     const answer = (value: string) =>
       request((s) => s.emitWithAck('team:answer', { answer: value }));
 
-    /** Leaves this Game on this device and disconnects. */
+    /**
+     * Leaves this Game on this device and disconnects. A Team keeps its name and
+     * Score, so its token is put aside in case the same phone joins again.
+     */
     function leave() {
+      if (role === 'team' && saved.value && me.value) {
+        saveLeftSession({ ...saved.value, teamName: me.value.name });
+      }
       forget();
       lobby.value = undefined;
       hostState.value = undefined;
       teamState.value = undefined;
       teamId.value = undefined;
       ended.value = false;
+      removed.value = false;
       socket?.disconnect();
     }
 
@@ -190,6 +236,7 @@ function defineGameSessionStore(role: Role) {
       me,
       connection,
       ended,
+      removed,
       hasSavedSession,
       createGame,
       joinGame,
@@ -200,6 +247,7 @@ function defineGameSessionStore(role: Role) {
       revealQuestion,
       cancelQuestion,
       adjustScore,
+      removeTeam,
       setLeaderboardShown,
       answer,
       leave,

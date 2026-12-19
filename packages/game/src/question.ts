@@ -243,6 +243,11 @@ export class Question {
     return this.#answers.get(teamId);
   }
 
+  /** Discards a removed Team's answer, so it can't win the Fastest Bonus. Results already Revealed stay. */
+  withdraw(teamId: string): void {
+    this.#answers.delete(teamId);
+  }
+
   answeredTeamIds(): string[] {
     return [...this.#answers.keys()];
   }

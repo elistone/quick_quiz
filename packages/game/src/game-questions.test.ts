@@ -344,3 +344,29 @@ describe('Ending a Game', () => {
     expect(scores()['ants']).toBe(0);
   });
 });
+
+describe('Removing a Team', () => {
+  it('discards its answer in play, so the next correct Team is the fastest', () => {
+    game.openQuestion(setup(), T0);
+    game.answer('ants', 'R', T0 + 1);
+    game.answer('bees', 'R', T0 + 2);
+    expect(game.removeTeam('ants', T0 + 3)).toEqual({ ok: true });
+    expect(game.hostView().question?.answeredTeamIds).toEqual(['bees']);
+
+    game.closeQuestion(T0 + 4);
+    game.revealQuestion(T0 + 5);
+    expect(scores()).toEqual({ bees: 6, cats: 0 });
+  });
+
+  it('frees its name, and a new Team with that name starts from 0', () => {
+    play([['ants', 'R']]);
+    game.removeTeam('ants', T0 + 4);
+    expect(game.teamView('ants')).toBeUndefined();
+    expect(game.join('ants-2', 'Ants', T0 + 5)).toEqual({ ok: true });
+    expect(scores()).toEqual({ 'ants-2': 0, bees: 0, cats: 0 });
+  });
+
+  it('says when there is no such Team', () => {
+    expect(game.removeTeam('nobody', T0)).toEqual({ ok: false, error: 'team-not-found' });
+  });
+});

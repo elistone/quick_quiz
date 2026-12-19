@@ -8,6 +8,7 @@ import ScoreHeader from '@/components/team/ScoreHeader.vue';
 import TeamQuestion from '@/components/team/TeamQuestion.vue';
 import TeamRevealCard from '@/components/team/TeamRevealCard.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { errorMessage } from '@/lib/error-messages.ts';
@@ -69,6 +70,16 @@ async function leave() {
 
     <p v-if="resuming" role="status" class="text-fg-muted">Rejoining your game…</p>
 
+    <template v-else-if="session.removed">
+      <h1 class="text-3xl font-extrabold tracking-tight">You’re out of the game</h1>
+      <p role="status" class="text-lg text-fg-muted">
+        The Host removed your team. You can join again with the Game Code.
+      </p>
+      <BaseButton as-child size="lg" block>
+        <RouterLink to="/join">Join a game</RouterLink>
+      </BaseButton>
+    </template>
+
     <template v-else-if="session.ended">
       <h1 class="text-3xl font-extrabold tracking-tight">Game over</h1>
       <LeaderboardTable
@@ -117,7 +128,17 @@ async function leave() {
       </div>
 
       <TeamList v-if="!question" :teams="session.lobby.teams" :highlight-team-id="session.teamId" />
-      <BaseButton variant="ghost" @click="leave">Leave game</BaseButton>
+      <ConfirmDialog
+        title="Leave this game?"
+        description="Your team keeps its name and score. To come back, join from this phone with the same team name."
+        confirm-label="Leave game"
+        cancel-label="Keep playing"
+        @confirm="leave"
+      >
+        <template #trigger>
+          <BaseButton variant="ghost">Leave game</BaseButton>
+        </template>
+      </ConfirmDialog>
     </template>
 
     <template v-else-if="error">

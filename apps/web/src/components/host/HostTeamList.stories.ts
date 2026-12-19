@@ -6,7 +6,7 @@ import HostTeamList from './HostTeamList.vue';
 const meta = {
   title: 'Host/HostTeamList',
   component: HostTeamList,
-  args: { teams, onAdjust: fn() },
+  args: { teams, onAdjust: fn(), onRemove: fn() },
   render: (args) => ({
     components: { HostTeamList },
     setup: () => ({ args }),
@@ -35,5 +35,16 @@ export const AdjustsAScore: Story = {
     await expect(within(dialog).getByText('New score: 7')).toBeVisible();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Apply' }));
     await expect(args.onAdjust).toHaveBeenCalledWith('c', -2);
+  },
+};
+
+export const RemovesATeam: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove The Know-It-Owls' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await expect(args.onRemove).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove team' }));
+    await expect(args.onRemove).toHaveBeenCalledWith('c');
   },
 };
