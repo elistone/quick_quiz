@@ -5,8 +5,8 @@ The rules for asking Questions in a Game, agreed in design review on 2026-12-15.
 ## Scope of this slice
 
 - In: Letters, Multiple Choice and Numbers Questions, the timer, Points, Fastest Bonus, Evil Mode, the reveal, the Leaderboard and Score Adjustments.
-- Later: Buzzer Questions, Go Wide, image and audio Questions, Quiz import (next slice, using the beta JSON files as fixtures), the Big Screen.
-- The Host sets each Question up on the spot. There is no saved Quiz yet.
+- Later: Buzzer Questions, Go Wide, image and audio Questions, Quiz import (now in [quiz-import.md](quiz-import.md)), the Big Screen.
+- The Host sets each Question up on the spot, or loads a Quiz file. There is no saved Quiz yet.
 
 ## Lifecycle of a Question
 

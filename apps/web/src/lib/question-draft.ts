@@ -83,12 +83,6 @@ export function copyDraft(draft: QuestionDraft): QuestionDraft {
   return { ...draft, options: [...draft.options] };
 }
 
-/** The first A–Z letter of an answer, ignoring accents: "Édith Piaf" gives "E". */
-export function firstLetter(text: string): string {
-  const plain = text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
-  return /[A-Z]/.exec(plain)?.[0] ?? '';
-}
-
 function wholeNumber(raw: string, min: number, max: number): number | undefined {
   const trimmed = raw.trim();
   if (!/^\d{1,4}$/.test(trimmed)) return undefined;

@@ -10,6 +10,7 @@ import {
   MIN_OPTIONS,
   MIN_TIMER_SECONDS,
   OPTION_LETTERS,
+  firstLetter,
   type AnswerType,
   type OpenQuestionRequest,
 } from '@quick-quiz/game';
@@ -17,7 +18,6 @@ import { computed, reactive, ref, useId, watch, type Component } from 'vue';
 import {
   checkDraft,
   copyDraft,
-  firstLetter,
   type DraftErrors,
   type QuestionDraft,
 } from '@/lib/question-draft.ts';
