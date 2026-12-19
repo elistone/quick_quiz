@@ -16,7 +16,7 @@
   "dependencies": {
     "@fastify/static": "11.0.0",
     "@quick-quiz/game": "workspace:*",
-    "fastify": "5.12.8",
+    "fastify": "5.12.9",
     "socket.io": "4.8.4"
   }
 }
