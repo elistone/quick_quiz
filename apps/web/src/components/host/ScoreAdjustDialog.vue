@@ -58,7 +58,7 @@ function apply() {
       </BaseButton>
     </DialogTrigger>
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 bg-black/60" />
+      <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
         <DialogTitle class="text-2xl font-extrabold tracking-tight"
           >Adjust {{ teamName }}’s score</DialogTitle

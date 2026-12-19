@@ -8,6 +8,7 @@ const {
   title,
   back,
   stage,
+  pose,
   bare,
 } = defineProps<{
   /** `narrow` for phone-first Team screens, `wide` for the Host Screen. */
@@ -21,6 +22,8 @@ const {
   back?: boolean | (() => void);
   /** The stage behind everything, under a see-through app bar: Team screens. */
   stage?: boolean;
+  /** Which way the stage's backdrop sits; it drifts when this changes. */
+  pose?: 0 | 1 | 2;
   /** No app bar: the start screen. */
   bare?: boolean;
 }>();
@@ -32,9 +35,10 @@ const {
     class="relative flex h-dvh flex-col overflow-hidden text-fg"
     :class="stage ? 'bg-linear-to-b from-stage to-bg' : 'bg-bg'"
   >
-    <StageBackdrop v-if="stage" />
+    <StageBackdrop v-if="stage" :pose="pose" />
     <header
       v-if="!bare"
+      data-part="bar"
       class="relative shrink-0 pt-[env(safe-area-inset-top)] text-stage-fg"
       :class="stage ? '' : 'bg-stage'"
     >
@@ -66,10 +70,12 @@ const {
       </div>
     </header>
     <div
+      :data-part="$slots.aside ? undefined : 'content'"
       class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:overflow-hidden"
     >
       <!-- Focusable, so a keyboard can scroll it. -->
       <main
+        :data-part="$slots.aside ? 'content' : undefined"
         tabindex="0"
         class="relative flex min-h-full min-w-0 flex-col outline-none lg:min-h-0 lg:flex-1 lg:scroll-pb-28 lg:overflow-y-auto"
       >

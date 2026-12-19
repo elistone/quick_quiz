@@ -4,6 +4,7 @@ import { OPTION_LETTERS, type TeamQuestionView } from '@quick-quiz/game';
 import { computed } from 'vue';
 import { optionHue } from '@/lib/hues.ts';
 import CountdownRing from '../game/CountdownRing.vue';
+import LoadingTiles from '../ui/LoadingTiles.vue';
 import LettersPad from './LettersPad.vue';
 import MultipleChoicePad from './MultipleChoicePad.vue';
 import NumbersPad from './NumbersPad.vue';
@@ -44,14 +45,17 @@ const yourAnswer = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col gap-3" :aria-label="`Question ${String(question.number)}`">
+  <section
+    class="relative flex flex-1 flex-col gap-3"
+    :aria-label="`Question ${String(question.number)}`"
+  >
     <p
       v-if="question.evilMode"
       class="rounded-2xl bg-wrong px-4 py-2 text-center font-bold text-on-hue"
     >
       😈 Evil Mode: wrong answers lose points
     </p>
-    <div class="flex items-start gap-4">
+    <div class="flex animate-rise items-start gap-4">
       <p
         v-if="question.text"
         class="min-w-0 flex-1 self-center text-2xl leading-tight font-extrabold break-words"
@@ -71,12 +75,16 @@ const yourAnswer = computed(() => {
     <!-- Always here, so screen readers hear it change; it fills the screen once there's news. -->
     <div
       role="status"
+      :data-part="answered ? 'answer' : undefined"
       class="empty:-mb-3"
       :class="
         padShown
-          ? 'text-center font-bold'
+          ? pending
+            ? 'absolute bottom-4 left-1/2 z-10 -translate-x-1/2 animate-pop rounded-full bg-highlight px-6 py-3 text-lg font-extrabold text-on-highlight'
+            : ''
           : [
-              'flex flex-1 animate-pop flex-col items-center justify-center gap-4 rounded-4xl p-6 text-center',
+              answered ? '' : 'animate-pop',
+              'flex flex-1 flex-col items-center justify-center gap-4 rounded-4xl p-6 text-center',
               answered
                 ? chosenOption >= 0
                   ? [optionHue(chosenOption), 'text-on-hue']
@@ -86,7 +94,7 @@ const yourAnswer = computed(() => {
       "
     >
       <template v-if="answered">
-        <Lock class="size-14" stroke-width="2.5" aria-hidden="true" />
+        <Lock class="size-14 animate-pop" stroke-width="2.5" aria-hidden="true" />
         <p class="max-w-full text-xl font-bold">
           Locked in:
           <span class="block text-5xl leading-tight font-black wrap-anywhere">{{
@@ -104,7 +112,9 @@ const yourAnswer = computed(() => {
           You didn’t answer this one.
         </p>
       </template>
-      <p v-else-if="pending">Sending…</p>
+      <p v-else-if="pending" class="flex items-center justify-center gap-2">
+        <LoadingTiles small />Sending…
+      </p>
     </div>
     <p v-if="error" role="alert" class="text-center font-bold text-danger">{{ error }}</p>
 

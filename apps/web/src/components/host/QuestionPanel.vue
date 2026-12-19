@@ -104,7 +104,7 @@ function signed(points: number): string {
                 optionHue(index),
                 'text-on-hue',
                 question.status === 'revealed'
-                  ? 'outline-4 outline-offset-2 outline-highlight'
+                  ? 'animate-pop outline-4 outline-offset-2 outline-highlight'
                   : '',
               ]
         "
@@ -163,7 +163,12 @@ function signed(points: number): string {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="result in results" :key="result.teamId">
+          <tr
+            v-for="(result, index) in results"
+            :key="result.teamId"
+            class="animate-rise"
+            :style="{ animationDelay: `${String(Math.min(index, 12) * 60)}ms` }"
+          >
             <td class="px-3 py-1 font-semibold break-words">
               {{ result.name }}
               <span v-if="result.fastest" class="ml-1 text-sm font-bold">

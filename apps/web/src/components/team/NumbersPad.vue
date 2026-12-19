@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Delete } from '@lucide/vue';
 import { MAX_NUMBER_DIGITS } from '@quick-quiz/game';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
+import { markTapped } from '@/lib/move.ts';
 import BaseButton from '../ui/BaseButton.vue';
 
 const { disabled } = defineProps<{
@@ -12,6 +13,7 @@ const { disabled } = defineProps<{
 const emit = defineEmits<{ answer: [digits: string] }>();
 
 const typed = ref('');
+const display = useTemplateRef('display');
 const full = computed(() => typed.value.length >= MAX_NUMBER_DIGITS);
 
 function press(digit: string) {
@@ -23,13 +25,16 @@ function backspace() {
 }
 
 function send() {
-  if (typed.value) emit('answer', typed.value);
+  if (!typed.value) return;
+  markTapped(display.value);
+  emit('answer', typed.value);
 }
 </script>
 
 <template>
-  <div class="mt-auto flex flex-col gap-3">
+  <div class="mt-auto flex animate-rise flex-col gap-3">
     <output
+      ref="display"
       class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-black tabular-nums break-all"
       aria-live="polite"
       :aria-label="typed ? `Your answer: ${typed}` : 'Your answer: nothing typed yet'"

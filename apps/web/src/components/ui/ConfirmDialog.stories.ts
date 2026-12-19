@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { waitFor, expect, fn, screen, userEvent, within } from 'storybook/test';
 import BaseButton from './BaseButton.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 
@@ -36,6 +36,7 @@ export const ConfirmsOnlyWhenAsked: Story = {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await expect(args.onConfirm).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
     await userEvent.click(canvas.getByRole('button', { name: 'End game' }));
     await userEvent.click(

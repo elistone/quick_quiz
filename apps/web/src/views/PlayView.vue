@@ -12,8 +12,10 @@ import ScoreHeader from '@/components/team/ScoreHeader.vue';
 import TeamQuestion from '@/components/team/TeamQuestion.vue';
 import TeamRevealCard from '@/components/team/TeamRevealCard.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
+import LoadingScene from '@/components/ui/LoadingScene.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
+import { useScene } from '@/composables/use-scene.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { buzz } from '@/lib/haptics.ts';
 import { teamOrderKey } from '@/lib/hues.ts';
@@ -26,7 +28,41 @@ const session = useTeamSession();
 const error = ref<string>();
 const resuming = ref(false);
 
-const state = computed(() => session.teamState);
+// What's on screen: the session's latest, except while one scene moves to the next.
+const shown = useScene({
+  source: () => ({
+    lobby: session.lobby,
+    state: session.teamState,
+    ended: session.ended,
+    removed: session.removed,
+    resuming: resuming.value,
+    error: error.value,
+  }),
+  scene: (now) => {
+    if (now.resuming) return 'resuming';
+    if (now.removed) return 'removed';
+    if (now.ended) return 'ended';
+    if (!now.lobby || !now.state) return now.error ? 'error' : undefined;
+    if (now.state.leaderboard) return 'board';
+    const current = now.state.question;
+    if (current?.reveal) return 'reveal';
+    if (current?.status === 'open' || current?.status === 'closed') {
+      return `${current.yourAnswer === null ? 'pad' : 'locked'}:${String(current.number)}`;
+    }
+    return 'waiting';
+  },
+  moveFor: (from = '', to) => {
+    // Taps don't land during a move, so a Question to answer is there at once.
+    if (to.startsWith('pad')) return undefined;
+    if (to.startsWith('locked') && from.startsWith('pad')) return 'grow';
+    if (to === 'reveal' && from !== 'board') return 'reveal';
+    if (to === 'board' || to === 'ended') return 'up';
+    return from === 'board' ? 'down' : 'forward';
+  },
+});
+
+const lobby = computed(() => shown.value.lobby);
+const state = computed(() => shown.value.state);
 const question = computed(() => state.value?.question);
 const inPlay = computed(
   () => question.value?.status === 'open' || question.value?.status === 'closed',
@@ -42,12 +78,18 @@ provide(
   computed(() => session.lobby?.teams.map((team) => team.name) ?? []),
 );
 
+/** The backdrop drifts as the Game goes from waiting to answering to results. */
+const pose = computed(() => {
+  if (inPlay.value) return 1;
+  return question.value || shown.value.ended ? 2 : 0;
+});
+
 const title = computed(() => {
-  if (resuming.value) return 'Rejoining…';
-  if (session.removed) return 'You’re out of the game';
-  if (session.ended) return 'Game over';
-  if (session.lobby && state.value) return undefined; // The app bar shows the Team instead.
-  return error.value ? 'Couldn’t rejoin' : 'Quick Quiz';
+  if (shown.value.resuming) return 'Rejoining…';
+  if (shown.value.removed) return 'You’re out of the game';
+  if (shown.value.ended) return 'Game over';
+  if (lobby.value && state.value) return undefined; // The app bar shows the Team instead.
+  return shown.value.error ? 'Couldn’t rejoin' : 'Quick Quiz';
 });
 
 watch(
@@ -81,6 +123,8 @@ onMounted(async () => {
 });
 
 async function answer(value: string) {
+  // The pad can still be up for a frame after the answer is in.
+  if (session.teamState?.question?.yourAnswer != null) return;
   answering.value = true;
   buzz('tap');
   play('tap');
@@ -98,16 +142,16 @@ async function leave() {
 </script>
 
 <template>
-  <PageShell stage :title="title">
-    <template v-if="session.lobby && state && !title" #bar>
+  <PageShell stage :pose="pose" :title="title">
+    <template v-if="lobby && state && !title" #bar>
       <ScoreHeader :name="state.you.name" :score="state.you.score" :rank="state.you.rank" />
       <PlayMenu @leave="leave" />
     </template>
     <ConnectionBanner :connection="session.connection" />
 
-    <p v-if="resuming" role="status" class="text-fg-muted">Rejoining your game…</p>
+    <LoadingScene v-if="shown.resuming" message="Rejoining your game…" />
 
-    <template v-else-if="session.removed">
+    <template v-else-if="shown.removed">
       <p role="status" class="text-lg text-fg-muted">
         The Host removed your team. You can join again with the Game Code.
       </p>
@@ -116,7 +160,7 @@ async function leave() {
       </BaseButton>
     </template>
 
-    <template v-else-if="session.ended">
+    <template v-else-if="shown.ended">
       <WinnersPodium v-if="state?.leaderboard" :entries="state.leaderboard" />
       <LeaderboardTable
         v-if="state?.leaderboard"
@@ -130,7 +174,7 @@ async function leave() {
       </BaseButton>
     </template>
 
-    <template v-else-if="session.lobby && state">
+    <template v-else-if="lobby && state">
       <h1 class="sr-only">Playing as {{ state.you.name }}</h1>
       <LeaderboardTable
         v-if="state.leaderboard"
@@ -164,12 +208,12 @@ async function leave() {
         :message="question ? 'Waiting for the next question…' : 'Waiting for the Host to start…'"
       />
 
-      <TeamList v-if="!question" :teams="session.lobby.teams" :highlight-team-id="session.teamId" />
+      <TeamList v-if="!question" :teams="lobby.teams" :highlight-team-id="session.teamId" />
       <HowToPlay v-if="!question" />
     </template>
 
-    <template v-else-if="error">
-      <p role="alert" class="font-medium text-danger">{{ error }}</p>
+    <template v-else-if="shown.error">
+      <p role="alert" class="font-medium text-danger">{{ shown.error }}</p>
       <BaseButton as-child size="lg" block>
         <RouterLink to="/join">Join a game</RouterLink>
       </BaseButton>

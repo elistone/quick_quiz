@@ -59,7 +59,7 @@ async function install() {
       </BaseButton>
     </DialogTrigger>
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 bg-black/60" />
+      <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
         <DialogTitle class="text-2xl font-extrabold tracking-tight">Get the app</DialogTitle>
         <DialogDescription class="text-lg">

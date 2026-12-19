@@ -20,7 +20,7 @@ const places = computed(() => {
   const [first, second, third] = entries;
   return [second, first, third].flatMap((entry) => {
     const step = entry && steps[entry.rank];
-    return entry && step ? [{ entry, ...step, delay: (3 - entry.rank) * 250 }] : [];
+    return entry && step ? [{ entry, ...step, delay: (3 - entry.rank) * 400 }] : [];
   });
 });
 </script>
@@ -35,10 +35,14 @@ const places = computed(() => {
     <div
       v-for="{ entry, height, fill, delay } in places"
       :key="entry.id"
-      class="flex w-full max-w-48 min-w-0 animate-rise flex-col items-center gap-2"
+      class="flex w-full max-w-48 min-w-0 animate-podium flex-col items-center gap-2"
       :style="{ animationDelay: `${String(delay)}ms` }"
     >
-      <Crown v-if="entry.rank === 1" class="size-9 fill-highlight text-highlight" />
+      <Crown
+        v-if="entry.rank === 1"
+        class="size-9 animate-crown fill-highlight text-highlight"
+        style="animation-delay: 1500ms"
+      />
       <TeamBadge :name="entry.name" size="lg" />
       <p class="line-clamp-2 w-full text-center text-sm font-bold break-words sm:text-lg">
         {{ entry.name }}

@@ -35,7 +35,7 @@ const soundOn = computed({
       <EllipsisVertical class="size-6" aria-hidden="true" />
     </DialogTrigger>
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 bg-black/60" />
+      <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
         <DialogTitle class="text-2xl font-extrabold tracking-tight">Menu</DialogTitle>
         <label class="flex min-h-14 items-center gap-3 text-lg font-bold">
