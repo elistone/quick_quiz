@@ -20,7 +20,7 @@ const tiles = [
       <div class="mx-auto grid grid-cols-2 gap-4" aria-hidden="true">
         <span v-for="(tile, index) in tiles" :key="tile.letter" :class="tile.tilt" class="block">
           <span
-            class="flex size-[min(8rem,16dvh)] animate-pop items-center justify-center rounded-3xl text-6xl font-black text-on-hue shadow-[inset_0_-0.4rem_0_rgb(10_10_50/0.25)]"
+            class="flex size-[min(8rem,16dvh)] animate-pop items-center justify-center rounded-3xl text-6xl font-display font-black text-on-hue shadow-[inset_0_-0.4rem_0_rgb(10_10_50/0.25)]"
             :class="optionHue(index)"
             :style="{ animationDelay: `${String(index * 90)}ms` }"
             >{{ tile.letter }}</span
@@ -28,7 +28,7 @@ const tiles = [
         </span>
       </div>
       <div class="flex flex-col gap-3 text-center">
-        <h1 class="text-6xl leading-[0.9] font-black tracking-tighter">Quick Quiz</h1>
+        <h1 class="text-6xl leading-[0.9] font-display font-black">Quick Quiz</h1>
         <p class="text-lg">Grab your team. Grab your phones.</p>
       </div>
     </div>

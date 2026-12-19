@@ -18,6 +18,7 @@ import LoadingTiles from '@/components/ui/LoadingTiles.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import SoundToggle from '@/components/ui/SoundToggle.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
+import { useScoresBefore } from '@/composables/use-scores-before.ts';
 import { useScene } from '@/composables/use-scene.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { teamOrderKey } from '@/lib/hues.ts';
@@ -78,6 +79,9 @@ const shown = useScene({
 
 const lobby = computed(() => shown.value.lobby);
 const state = computed(() => shown.value.state);
+const scoresBefore = useScoresBefore(() =>
+  state.value?.leaderboardShown ? state.value.teams : undefined,
+);
 const gameCode = computed(() => lobby.value?.gameCode ?? state.value?.gameCode ?? '');
 const joinUrl = computed(() =>
   gameCode.value ? `${window.location.origin}/join/${gameCode.value}` : '',
@@ -102,10 +106,12 @@ const msLeft = useCountdown(
 );
 
 // The room hears the Game from this screen.
+const JOIN_SCALE = [0, 2, 4, 7, 9, 12];
 watch(
   () => session.lobby?.teams.length ?? 0,
   (count, before) => {
-    if (live.value && count > before) play('join');
+    // Each Team joins on a higher note, up a scale and round again.
+    if (live.value && count > before) play('join', JOIN_SCALE[(count - 1) % JOIN_SCALE.length]);
   },
 );
 watch(
@@ -113,19 +119,25 @@ watch(
   (status, before) => {
     if (status === 'open') play('open');
     else if (status === 'closed' && before === 'open') play('closed');
-    else if (status === 'revealed' && before === 'closed') play('correct');
+    else if (status === 'revealed' && before === 'closed') play('reveal');
   },
 );
 watch(
   () => Math.ceil(msLeft.value / 1000),
   (seconds) => {
-    if (seconds > 0 && seconds <= 5) play('tick');
+    if (seconds > 0 && seconds <= 5) play('tick', (5 - seconds) * 2);
   },
 );
 watch(
-  () => session.lobby?.status,
+  () => lobby.value?.status,
   (status, before) => {
-    if (status === 'ended' && before === 'lobby') play('fanfare');
+    if (status === 'ended' && before === 'lobby') play('podium');
+  },
+);
+watch(
+  () => live.value && state.value?.leaderboardShown,
+  (shown) => {
+    if (shown) play('whoosh');
   },
 );
 
@@ -292,7 +304,13 @@ function hostAnother() {
       <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
 
       <div class="flex flex-col gap-6">
-        <LeaderboardTable v-if="state.leaderboardShown" heading-hidden :entries="state.teams" />
+        <LeaderboardTable
+          v-if="state.leaderboardShown"
+          heading-hidden
+          :entries="state.teams"
+          :scores-before="scoresBefore"
+          @shuffle="play('shuffle')"
+        />
         <template v-else>
           <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
           <QuizPanel

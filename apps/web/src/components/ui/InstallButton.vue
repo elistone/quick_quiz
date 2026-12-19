@@ -61,7 +61,7 @@ async function install() {
     <DialogPortal>
       <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
-        <DialogTitle class="text-2xl font-extrabold tracking-tight">Get the app</DialogTitle>
+        <DialogTitle class="text-2xl font-display font-extrabold">Get the app</DialogTitle>
         <DialogDescription class="text-lg">
           Play full screen, without the browser. Tap
           <Share class="inline size-5" aria-hidden="true" /> Share in Safari, then

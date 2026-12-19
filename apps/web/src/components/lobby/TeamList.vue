@@ -11,7 +11,7 @@ const { teams, highlightTeamId } = defineProps<{
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="team-list-heading">
-    <h2 id="team-list-heading" class="text-center font-extrabold">
+    <h2 id="team-list-heading" class="text-center font-display font-extrabold">
       {{ teams.length === 1 ? '1 team is here' : `${String(teams.length)} teams are here` }}
     </h2>
     <ul class="flex flex-wrap justify-center gap-x-1 gap-y-4" aria-live="polite">

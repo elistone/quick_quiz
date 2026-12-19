@@ -63,7 +63,7 @@ const {
         >
           <ChevronLeft class="size-7" aria-hidden="true" />
         </RouterLink>
-        <h1 v-if="title" class="min-w-0 truncate px-1 text-2xl font-black tracking-tight">
+        <h1 v-if="title" class="min-w-0 truncate px-1 text-2xl font-display font-black">
           {{ title }}
         </h1>
         <slot name="bar" />

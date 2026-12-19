@@ -86,7 +86,7 @@ function signed(points: number): string {
     </ul>
 
     <p
-      class="text-3xl leading-tight font-black tracking-tight text-balance break-words lg:text-5xl"
+      class="text-3xl leading-tight font-display font-black text-balance break-words lg:text-5xl"
       :class="setup.text ? '' : 'text-fg-muted'"
     >
       {{ setup.text || 'Read the question aloud.' }}
@@ -109,29 +109,31 @@ function signed(points: number): string {
               ]
         "
       >
-        <span class="text-3xl font-black">{{ OPTION_LETTERS[index] }}</span>
+        <span class="text-3xl font-display font-black">{{ OPTION_LETTERS[index] }}</span>
         <span class="min-w-0 wrap-anywhere">{{ option }}</span>
         <span
           v-if="question.status === 'revealed' && setup.answerKey === OPTION_LETTERS[index]"
-          class="ml-auto flex items-center gap-1 text-base font-extrabold"
+          class="ml-auto flex items-center gap-1 text-base font-display font-extrabold"
           ><Check class="size-6" stroke-width="3" aria-hidden="true" />Correct</span
         >
       </li>
     </ol>
 
-    <CountdownBar
-      v-if="question.status === 'open'"
-      :ms-left="msLeft"
-      :total-ms="setup.timerSeconds * 1000"
-    />
-    <p v-else-if="question.status === 'closed'" class="text-2xl font-extrabold">
-      Time’s up! Answers are closed.
-    </p>
-
-    <p v-if="inPlay" role="status" class="text-xl font-semibold text-fg-muted">
-      {{ question.answeredTeamIds.length }} of {{ teams.length }}
-      {{ teams.length === 1 ? 'team has' : 'teams have' }} answered
-    </p>
+    <!-- The timer stays at 0 until the reveal, then folds away, so nothing jumps. -->
+    <Transition name="fold">
+      <div v-if="inPlay" class="grid grid-rows-[1fr]">
+        <div class="flex min-h-0 flex-col gap-4 overflow-hidden">
+          <CountdownBar :ms-left="msLeft" :total-ms="setup.timerSeconds * 1000" />
+          <p role="status" class="text-xl font-semibold text-fg-muted">
+            <span v-if="question.status === 'closed'" class="text-fg"
+              >Time’s up! Answers are closed.</span
+            >
+            {{ question.answeredTeamIds.length }} of {{ teams.length }}
+            {{ teams.length === 1 ? 'team has' : 'teams have' }} answered
+          </p>
+        </div>
+      </div>
+    </Transition>
 
     <template v-if="question.status === 'revealed'">
       <div
@@ -139,7 +141,9 @@ function signed(points: number): string {
         role="status"
       >
         <p class="font-semibold">The answer</p>
-        <p class="flex flex-wrap items-baseline gap-x-4 text-5xl font-black break-words">
+        <p
+          class="flex flex-wrap items-baseline gap-x-4 text-5xl font-display font-black break-words"
+        >
           <span>{{ setup.answerText }}</span>
           <span
             v-if="setup.answerType !== 'numbers'"
@@ -188,7 +192,7 @@ function signed(points: number): string {
             >
               {{ outcomeLabel[result.outcome] }}
             </td>
-            <td class="px-3 py-1 text-right font-black tabular-nums">
+            <td class="px-3 py-1 text-right font-display font-black tabular-nums">
               {{ signed(result.points) }}
             </td>
           </tr>

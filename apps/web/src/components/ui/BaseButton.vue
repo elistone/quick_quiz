@@ -47,7 +47,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center gap-2 rounded-2xl font-bold select-none',
+  'inline-flex items-center justify-center gap-2 rounded-2xl font-display font-bold select-none',
   'disabled:cursor-not-allowed disabled:opacity-50',
   variantClasses[variant],
   sizeClasses[size],

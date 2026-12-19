@@ -41,7 +41,7 @@ const nearlyOut = computed(() => secondsLeft.value <= 5);
       />
     </svg>
     <span
-      class="text-2xl font-black tabular-nums"
+      class="text-2xl font-display font-black tabular-nums"
       :class="nearlyOut ? 'text-danger' : 'text-fg'"
       aria-hidden="true"
       >{{ secondsLeft }}</span

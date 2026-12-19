@@ -21,7 +21,7 @@ const { gameCode, joinUrl, compact } = defineProps<{
       Join with Game Code
     </h2>
     <p
-      class="flex font-black"
+      class="flex font-display font-black"
       :class="compact ? 'gap-1.5 text-3xl' : 'gap-2 text-5xl sm:gap-4 sm:text-8xl'"
       :aria-label="gameCode.split('').join(' ')"
       data-testid="game-code"

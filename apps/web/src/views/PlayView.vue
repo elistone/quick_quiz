@@ -15,6 +15,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import LoadingScene from '@/components/ui/LoadingScene.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
+import { useScoresBefore } from '@/composables/use-scores-before.ts';
 import { useScene } from '@/composables/use-scene.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { buzz } from '@/lib/haptics.ts';
@@ -64,6 +65,7 @@ const shown = useScene({
 const lobby = computed(() => shown.value.lobby);
 const state = computed(() => shown.value.state);
 const question = computed(() => state.value?.question);
+const scoresBefore = useScoresBefore(() => state.value?.leaderboard ?? undefined);
 const inPlay = computed(
   () => question.value?.status === 'open' || question.value?.status === 'closed',
 );
@@ -95,9 +97,13 @@ const title = computed(() => {
 watch(
   () => question.value?.reveal,
   (reveal, before) => {
-    if (!reveal || before || reveal.outcome === 'no-answer') return;
+    if (!reveal || before) return;
+    if (reveal.outcome === 'no-answer') {
+      play('missed');
+      return;
+    }
     buzz(reveal.outcome);
-    play(reveal.outcome);
+    play(reveal.youWereFastest ? 'fastest' : reveal.outcome);
   },
 );
 
@@ -179,6 +185,7 @@ async function leave() {
       <LeaderboardTable
         v-if="state.leaderboard"
         :entries="state.leaderboard"
+        :scores-before="scoresBefore"
         :highlight-team-id="state.you.id"
       />
       <TeamQuestion

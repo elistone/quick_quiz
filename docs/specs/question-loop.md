@@ -54,11 +54,12 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - **While the Host writes a Draft**, the Host Screen hides the answer by default (the Answer Text, answer letter or number shows as dots, and the correct option is not marked), because the room may be watching. The Host can untick "Hide answers from the room" to check them.
 - **While Open or Closed, the Host Screen** shows which Teams have answered, never what they answered, and never the answer.
 - **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
+- **When time is up**, the timer stays on screen at 0, on the Host Screen and on phones, until the reveal.
 - **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.
 - **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.
 
 - **Moving between screens** is animated, but a Question to answer always appears at once and can be tapped straight away, because speed counts. Nothing moves when the device asks for reduced motion.
-- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off.
+- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal, the Leaderboard and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off.
 
 ## Scoring at the reveal
 
@@ -69,7 +70,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 ## Leaderboard and Scores
 
 - Competition ranking: 1, 2, 2, 4. Tied Teams are listed alphabetically.
-- The Host can show or hide the Leaderboard whenever no Question is Open. It shows on the Host Screen and on phones, each phone highlighting its own Team.
+- The Host can show or hide the Leaderboard whenever no Question is Open. It shows on the Host Screen and on phones, each phone highlighting its own Team. It opens as it was the last time it was up (everyone on 0 the first time), then Teams move to their new places.
 - Phones receive public fields only: Team id (not a secret; the lobby already shows it), name, Score, rank, away.
 - Each phone always shows its own Score and rank in a header, updated after each reveal and Score Adjustment.
 - The Host can make a Score Adjustment (a whole number, up or down) at any time. It applies immediately. Mistakes in a Revealed Question are fixed this way.

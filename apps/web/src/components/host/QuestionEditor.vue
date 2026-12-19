@@ -113,7 +113,7 @@ function send() {
     @submit.prevent="send"
   >
     <fieldset class="flex flex-col gap-2">
-      <legend class="mb-2 font-extrabold">Answer type</legend>
+      <legend class="mb-2 font-display font-extrabold">Answer type</legend>
       <div class="grid gap-2 sm:grid-cols-3">
         <label
           v-for="type in answerTypes"
@@ -172,21 +172,21 @@ function send() {
         autocomplete="off"
         autocapitalize="characters"
         :maxlength="1"
-        class="text-center font-black uppercase"
+        class="text-center font-display font-black uppercase"
         :class="masked"
         @update:model-value="onLetterInput"
       />
     </div>
 
     <fieldset v-else-if="form.answerType === 'multiple'" class="flex flex-col gap-3">
-      <legend class="mb-2 font-extrabold">Options</legend>
+      <legend class="mb-2 font-display font-extrabold">Options</legend>
       <div
         v-for="(option, index) in form.options"
         :key="index"
         class="grid grid-cols-[auto_1fr_auto_auto] items-end gap-2"
       >
         <span
-          class="flex size-12 items-center justify-center rounded-xl text-xl font-black text-on-hue"
+          class="flex size-12 items-center justify-center rounded-xl text-xl font-display font-black text-on-hue"
           :class="optionHue(index)"
           aria-hidden="true"
           >{{ OPTION_LETTERS[index] }}</span
@@ -255,7 +255,7 @@ function send() {
     />
 
     <fieldset class="flex flex-col gap-4 border-t-2 border-border pt-5">
-      <legend class="float-left mb-1 w-full font-extrabold">Scoring and timer</legend>
+      <legend class="float-left mb-1 w-full font-display font-extrabold">Scoring and timer</legend>
       <div class="grid gap-4 sm:grid-cols-3">
         <TextField
           v-model="form.points"

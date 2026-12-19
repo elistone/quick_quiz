@@ -6,6 +6,7 @@
  * Where that isn't supported, or the device asks for reduced motion, the change just happens.
  */
 import { nextTick } from 'vue';
+import { reducedMotion } from './reduced-motion.ts';
 
 export type Move =
   /** The next screen pushes the last one out to the left. */
@@ -25,10 +26,7 @@ export type Move =
 let running: ViewTransition | undefined;
 let applied: Promise<void> = Promise.resolve();
 
-const canMove = () =>
-  'startViewTransition' in document &&
-  !document.hidden &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canMove = () => 'startViewTransition' in document && !document.hidden && !reducedMotion();
 
 /** Makes a change to the page as a move. The change itself may happen a frame later. */
 export function move(kind: Move, change: () => void | Promise<void>): void {

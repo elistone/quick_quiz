@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka';
 import '@fontsource-variable/inter';
 import './styles/main.css';
 import { createPinia } from 'pinia';

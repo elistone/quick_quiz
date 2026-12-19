@@ -1,4 +1,5 @@
 import { onScopeDispose, readonly, ref, watch, type Ref } from 'vue';
+import { reducedMotion } from '@/lib/reduced-motion.ts';
 
 const COUNT_MS = 700;
 
@@ -9,7 +10,7 @@ export function useCountUp(target: () => number): Readonly<Ref<number>> {
   watch(target, (to) => {
     cancelAnimationFrame(frame);
     const from = shown.value;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion()) {
       shown.value = to;
       return;
     }

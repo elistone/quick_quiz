@@ -57,7 +57,7 @@ async function onFile(event: Event) {
   >
     <div class="flex flex-wrap items-center gap-3">
       <div class="min-w-0 flex-1">
-        <h2 :id="`${id}-heading`" class="text-lg font-extrabold">Quiz</h2>
+        <h2 :id="`${id}-heading`" class="text-lg font-display font-extrabold">Quiz</h2>
         <p class="text-fg-muted wrap-anywhere">
           {{
             quiz

@@ -58,18 +58,14 @@ const yourAnswer = computed(() => {
     <div class="flex animate-rise items-start gap-4">
       <p
         v-if="question.text"
-        class="min-w-0 flex-1 self-center text-2xl leading-tight font-extrabold break-words"
+        class="min-w-0 flex-1 self-center text-2xl leading-tight font-display font-extrabold break-words"
       >
         {{ question.text }}
       </p>
       <p v-else class="flex-1 self-center text-xl font-bold">
         Listen to the Host for the question.
       </p>
-      <CountdownRing
-        v-if="question.status === 'open'"
-        :ms-left="msLeft"
-        :total-ms="question.timerSeconds * 1000"
-      />
+      <CountdownRing :ms-left="msLeft" :total-ms="question.timerSeconds * 1000" />
     </div>
 
     <!-- Always here, so screen readers hear it change; it fills the screen once there's news. -->
@@ -80,7 +76,7 @@ const yourAnswer = computed(() => {
       :class="
         padShown
           ? pending
-            ? 'absolute bottom-4 left-1/2 z-10 -translate-x-1/2 animate-pop rounded-full bg-highlight px-6 py-3 text-lg font-extrabold text-on-highlight'
+            ? 'absolute bottom-4 left-1/2 z-10 -translate-x-1/2 animate-pop rounded-full bg-highlight px-6 py-3 text-lg font-display font-extrabold text-on-highlight'
             : ''
           : [
               answered ? '' : 'animate-pop',
@@ -97,7 +93,7 @@ const yourAnswer = computed(() => {
         <Lock class="size-14 animate-pop" stroke-width="2.5" aria-hidden="true" />
         <p class="max-w-full text-xl font-bold">
           Locked in:
-          <span class="block text-5xl leading-tight font-black wrap-anywhere">{{
+          <span class="block text-5xl leading-tight font-display font-black wrap-anywhere">{{
             yourAnswer
           }}</span>
         </p>
@@ -108,7 +104,7 @@ const yourAnswer = computed(() => {
       <template v-else-if="timeUp && !pending">
         <Hourglass class="size-14" stroke-width="2.5" aria-hidden="true" />
         <p class="text-lg font-bold">
-          <span class="block text-5xl leading-tight font-black">Time’s up!</span>
+          <span class="block text-5xl leading-tight font-display font-black">Time’s up!</span>
           You didn’t answer this one.
         </p>
       </template>

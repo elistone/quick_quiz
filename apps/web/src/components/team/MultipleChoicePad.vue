@@ -32,7 +32,7 @@ function press(index: number, event: MouseEvent) {
       :style="{ animationDelay: `${String(index * 60)}ms` }"
       @click="press(index, $event)"
     >
-      <span class="w-8 shrink-0 text-3xl font-black">{{ OPTION_LETTERS[index] }}</span>
+      <span class="w-8 shrink-0 text-3xl font-display font-black">{{ OPTION_LETTERS[index] }}</span>
       <span class="min-w-0 flex-1 text-xl font-bold wrap-anywhere">{{ option }}</span>
     </BaseButton>
   </div>

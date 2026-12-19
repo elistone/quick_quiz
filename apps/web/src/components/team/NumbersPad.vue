@@ -35,7 +35,7 @@ function send() {
   <div class="mt-auto flex animate-rise flex-col gap-3">
     <output
       ref="display"
-      class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-black tabular-nums break-all"
+      class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-display font-black tabular-nums break-all"
       aria-live="polite"
       :aria-label="typed ? `Your answer: ${typed}` : 'Your answer: nothing typed yet'"
     >

@@ -35,7 +35,7 @@ const emit = defineEmits<{ confirm: [] }>();
     <AlertDialogPortal>
       <AlertDialogOverlay class="scrim" />
       <AlertDialogContent class="sheet">
-        <AlertDialogTitle class="text-2xl font-extrabold tracking-tight">{{
+        <AlertDialogTitle class="text-2xl font-display font-extrabold">{{
           title
         }}</AlertDialogTitle>
         <AlertDialogDescription class="text-fg-muted">{{ description }}</AlertDialogDescription>

@@ -21,7 +21,7 @@ const answered = computed(() => new Set(answeredTeamIds));
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="host-teams-heading">
-    <h2 id="host-teams-heading" class="text-lg font-extrabold">
+    <h2 id="host-teams-heading" class="text-lg font-display font-extrabold">
       Teams <span class="text-fg-muted">({{ teams.length }})</span>
     </h2>
     <p
@@ -53,7 +53,7 @@ const answered = computed(() => new Set(answeredTeamIds));
             <span v-if="!team.connected" class="text-fg-muted">away</span>
           </span>
         </span>
-        <span class="text-right text-xl font-black tabular-nums">
+        <span class="text-right text-xl font-display font-black tabular-nums">
           {{ team.score }}<span class="sr-only"> points</span>
         </span>
         <span class="ml-auto flex">
