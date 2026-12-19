@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LobbyTeam } from '@quick-quiz/game';
+import TeamBadge from '../ui/TeamBadge.vue';
 
 const { teams, highlightTeamId } = defineProps<{
   teams: LobbyTeam[];
@@ -10,7 +11,7 @@ const { teams, highlightTeamId } = defineProps<{
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="team-list-heading">
-    <h2 id="team-list-heading" class="text-lg font-semibold">
+    <h2 id="team-list-heading" class="text-lg font-extrabold">
       Teams <span class="text-fg-muted">({{ teams.length }})</span>
     </h2>
     <p
@@ -23,15 +24,13 @@ const { teams, highlightTeamId } = defineProps<{
       <li
         v-for="team in teams"
         :key="team.id"
-        class="flex items-center gap-3 rounded-2xl border border-border px-4 py-3"
-        :class="team.connected ? 'bg-surface' : 'border-dashed bg-surface-sunken'"
+        class="flex animate-pop items-center gap-3 rounded-2xl border-2 p-2 pr-4"
+        :class="
+          team.connected ? 'border-transparent bg-surface' : 'border-dashed border-border-strong'
+        "
       >
-        <span
-          class="size-2.5 shrink-0 rounded-full"
-          :class="team.connected ? 'bg-success' : 'bg-fg-muted'"
-          aria-hidden="true"
-        />
-        <span class="truncate font-semibold">{{ team.name }}</span>
+        <TeamBadge :name="team.name" />
+        <span class="truncate font-bold">{{ team.name }}</span>
         <span v-if="team.id === highlightTeamId" class="text-sm text-fg-muted">(you)</span>
         <span v-if="!team.connected" class="ml-auto text-sm text-fg-muted">away</span>
       </li>

@@ -30,11 +30,10 @@ const isChosen = (key: string) => chosen != null && key.includes(chosen);
       <BaseButton
         v-for="key in row"
         :key="key"
-        size="xl"
+        size="key"
         :variant="isChosen(key) ? 'primary' : 'secondary'"
         :disabled="disabled"
         :aria-pressed="isChosen(key)"
-        class="px-0 font-mono"
         :class="isChosen(key) ? 'disabled:opacity-100' : ''"
         @click="emit('answer', key.charAt(0))"
       >

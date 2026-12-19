@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Check } from '@lucide/vue';
 import { OPTION_LETTERS } from '@quick-quiz/game';
+import { optionHue } from '@/lib/hues.ts';
 import BaseButton from '../ui/BaseButton.vue';
 
 const { options, disabled, chosen } = defineProps<{
@@ -14,21 +16,32 @@ const emit = defineEmits<{ answer: [letter: string] }>();
 </script>
 
 <template>
-  <div class="flex flex-col gap-2" role="group" aria-label="Answer pad">
+  <div class="flex flex-col gap-3" role="group" aria-label="Answer pad">
     <BaseButton
       v-for="(option, index) in options"
       :key="index"
       size="xl"
       block
-      :variant="chosen === OPTION_LETTERS[index] ? 'primary' : 'secondary'"
+      variant="tile"
       :disabled="disabled"
       :aria-pressed="chosen === OPTION_LETTERS[index]"
-      class="justify-start text-left"
-      :class="chosen === OPTION_LETTERS[index] ? 'disabled:opacity-100' : ''"
+      class="justify-start py-2 text-left"
+      :class="[
+        optionHue(index),
+        chosen === OPTION_LETTERS[index]
+          ? 'outline-4 outline-offset-2 outline-highlight disabled:opacity-100'
+          : 'disabled:opacity-35',
+      ]"
       @click="emit('answer', OPTION_LETTERS[index] ?? '')"
     >
-      <span class="font-mono font-extrabold">{{ OPTION_LETTERS[index] }}</span>
-      <span class="min-w-0 text-xl font-semibold break-words">{{ option }}</span>
+      <span class="w-8 shrink-0 text-3xl font-black">{{ OPTION_LETTERS[index] }}</span>
+      <span class="min-w-0 flex-1 text-xl font-bold wrap-anywhere">{{ option }}</span>
+      <Check
+        v-if="chosen === OPTION_LETTERS[index]"
+        class="size-7 shrink-0"
+        stroke-width="3"
+        aria-hidden="true"
+      />
     </BaseButton>
   </div>
 </template>

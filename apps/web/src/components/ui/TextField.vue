@@ -31,15 +31,15 @@ const describedBy = computed(
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <Label :for="id" class="font-semibold">{{ label }}</Label>
+    <Label :for="id" class="font-bold">{{ label }}</Label>
     <input
       :id="id"
       v-model="model"
       v-bind="$attrs"
       :aria-invalid="error ? true : undefined"
       :aria-describedby="describedBy"
-      class="min-h-12 rounded-xl border bg-surface px-4 text-lg text-fg placeholder:text-fg-muted"
-      :class="error ? 'border-danger' : 'border-border'"
+      class="min-h-12 rounded-xl border-2 bg-surface px-4 text-lg text-fg placeholder:text-fg-muted"
+      :class="error ? 'border-danger' : 'border-border-strong'"
     />
     <p v-if="hint" :id="hintId" class="text-sm text-fg-muted">{{ hint }}</p>
     <p v-if="error" :id="errorId" class="text-sm font-medium text-danger" role="alert">

@@ -73,7 +73,7 @@ function submit() {
 </script>
 
 <template>
-  <form class="flex flex-col gap-5" novalidate @submit.prevent="submit">
+  <form class="flex flex-col gap-5 rounded-3xl bg-surface p-5" novalidate @submit.prevent="submit">
     <TextField
       v-model="gameCode"
       label="Game Code"
@@ -82,12 +82,13 @@ function submit() {
       autocapitalize="characters"
       spellcheck="false"
       :maxlength="GAME_CODE_LENGTH + 2"
-      class="uppercase tracking-[0.3em]"
+      class="min-h-18 text-center text-4xl font-black tracking-[0.3em] uppercase"
     />
     <TextField
       v-model="teamName"
       label="Team name"
-      hint="This is how you'll appear on the scoreboard."
+      class="font-bold"
+      hint="This is how you'll appear on the leaderboard."
       :error="shownTeamNameError"
       autocomplete="off"
       :maxlength="TEAM_NAME_MAX_LENGTH * 4"

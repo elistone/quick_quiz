@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Zap } from '@lucide/vue';
+import { Check, Zap } from '@lucide/vue';
 import {
   OPTION_LETTERS,
   type HostQuestionView,
@@ -7,6 +7,7 @@ import {
   type Outcome,
 } from '@quick-quiz/game';
 import { computed } from 'vue';
+import { optionHue } from '@/lib/hues.ts';
 import CountdownBar from '../game/CountdownBar.vue';
 import BaseButton from '../ui/BaseButton.vue';
 import ConfirmDialog from '../ui/ConfirmDialog.vue';
@@ -69,7 +70,7 @@ function signed(points: number): string {
 
 <template>
   <section
-    class="flex flex-col gap-5 rounded-3xl bg-surface p-6 shadow-sm"
+    class="flex flex-col gap-6 rounded-3xl bg-surface p-5 sm:p-8"
     :aria-label="`Question ${String(question.number)}`"
   >
     <ul class="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Rules">
@@ -78,33 +79,42 @@ function signed(points: number): string {
       <li v-if="setup.fastestBonus > 0" class="rounded-full bg-surface-sunken px-3 py-1">
         +{{ setup.fastestBonus }} for the fastest
       </li>
-      <li v-if="setup.evilMode" class="rounded-full bg-surface-sunken px-3 py-1">
+      <li v-if="setup.evilMode" class="rounded-full bg-wrong px-3 py-1 text-on-hue">
         😈 Evil Mode: wrong answers lose points
       </li>
       <li class="ml-auto rounded-full border border-border px-3 py-1">{{ statusLabel }}</li>
     </ul>
 
-    <p class="text-3xl font-bold break-words" :class="setup.text ? '' : 'text-fg-muted'">
+    <p
+      class="text-3xl leading-tight font-black tracking-tight text-balance break-words lg:text-5xl"
+      :class="setup.text ? '' : 'text-fg-muted'"
+    >
       {{ setup.text || 'Read the question aloud.' }}
     </p>
 
-    <ol v-if="options.length > 0" class="grid gap-2 sm:grid-cols-2">
+    <ol v-if="options.length > 0" class="grid gap-3 sm:grid-cols-2">
       <li
         v-for="(option, index) in options"
         :key="index"
-        class="flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-lg"
+        class="flex min-h-18 items-center gap-4 rounded-2xl px-5 py-3 text-xl font-bold lg:text-2xl"
         :class="
-          question.status === 'revealed' && setup.answerKey === OPTION_LETTERS[index]
-            ? 'border-success'
-            : 'border-border'
+          question.status === 'revealed' && setup.answerKey !== OPTION_LETTERS[index]
+            ? 'bg-surface-sunken text-fg-muted'
+            : [
+                optionHue(index),
+                'text-on-hue',
+                question.status === 'revealed'
+                  ? 'outline-4 outline-offset-2 outline-highlight'
+                  : '',
+              ]
         "
       >
-        <span class="font-mono font-extrabold">{{ OPTION_LETTERS[index] }}</span>
-        <span class="break-words">{{ option }}</span>
+        <span class="text-3xl font-black">{{ OPTION_LETTERS[index] }}</span>
+        <span class="min-w-0 wrap-anywhere">{{ option }}</span>
         <span
           v-if="question.status === 'revealed' && setup.answerKey === OPTION_LETTERS[index]"
-          class="ml-auto text-sm font-bold text-success"
-          >Correct</span
+          class="ml-auto flex items-center gap-1 text-base font-extrabold"
+          ><Check class="size-6" stroke-width="3" aria-hidden="true" />Correct</span
         >
       </li>
     </ol>
@@ -113,30 +123,34 @@ function signed(points: number): string {
       v-if="question.status === 'open'"
       :ms-left="msLeft"
       :total-ms="setup.timerSeconds * 1000"
+      size="lg"
     />
-    <p v-else-if="question.status === 'closed'" class="text-xl font-semibold">
+    <p v-else-if="question.status === 'closed'" class="text-2xl font-extrabold">
       Time’s up! Answers are closed.
     </p>
 
-    <p v-if="inPlay" role="status" class="text-lg text-fg-muted">
+    <p v-if="inPlay" role="status" class="text-xl font-semibold text-fg-muted">
       {{ question.answeredTeamIds.length }} of {{ teams.length }}
       {{ teams.length === 1 ? 'team has' : 'teams have' }} answered
     </p>
 
     <template v-if="question.status === 'revealed'">
-      <div class="flex flex-col gap-1 rounded-2xl bg-surface-sunken p-5" role="status">
-        <p class="text-sm font-semibold text-fg-muted">The answer</p>
-        <p class="flex flex-wrap items-baseline gap-x-4 text-4xl font-extrabold break-words">
+      <div
+        class="flex flex-col gap-1 animate-pop rounded-2xl bg-correct p-6 text-on-hue"
+        role="status"
+      >
+        <p class="font-semibold">The answer</p>
+        <p class="flex flex-wrap items-baseline gap-x-4 text-5xl font-black break-words">
           <span>{{ setup.answerText }}</span>
           <span
             v-if="setup.answerType !== 'numbers'"
-            class="font-mono text-2xl text-fg-muted"
+            class="text-3xl"
             :aria-label="`Answer key ${setup.answerKey}`"
             >{{ setup.answerKey }}</span
           >
         </p>
         <p v-if="fastest" class="mt-2 flex items-center gap-2 text-lg font-semibold">
-          <Zap class="size-5" aria-hidden="true" />Fastest: {{ fastest.name }}
+          <Zap class="size-5 fill-current" aria-hidden="true" />Fastest: {{ fastest.name }}
         </p>
       </div>
 
@@ -157,7 +171,7 @@ function signed(points: number): string {
                 <Zap class="inline size-4" aria-hidden="true" />Fastest
               </span>
             </td>
-            <td class="px-3 py-1 font-mono">
+            <td class="px-3 py-1 wrap-anywhere">
               {{ result.answer === null ? '—' : describe(result.answer) }}
             </td>
             <td
@@ -170,7 +184,7 @@ function signed(points: number): string {
             >
               {{ outcomeLabel[result.outcome] }}
             </td>
-            <td class="px-3 py-1 text-right font-mono font-bold tabular-nums">
+            <td class="px-3 py-1 text-right font-black tabular-nums">
               {{ signed(result.points) }}
             </td>
           </tr>

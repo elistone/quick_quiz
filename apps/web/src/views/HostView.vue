@@ -2,11 +2,13 @@
 import type { OpenQuestionRequest } from '@quick-quiz/game';
 import { computed, onMounted, ref, watch } from 'vue';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
+import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import HostTeamList from '@/components/host/HostTeamList.vue';
 import QuestionEditor from '@/components/host/QuestionEditor.vue';
 import QuestionPanel from '@/components/host/QuestionPanel.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
 import GameCodeDisplay from '@/components/lobby/GameCodeDisplay.vue';
+import ConfettiBurst from '@/components/team/ConfettiBurst.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PageShell from '@/components/ui/PageShell.vue';
@@ -142,7 +144,7 @@ function hostAnother() {
 
     <template v-else-if="session.lobby && live && state">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-3xl font-extrabold tracking-tight">{{ heading }}</h1>
+        <h1 class="text-4xl font-black tracking-tight">{{ heading }}</h1>
         <div class="flex flex-wrap gap-3">
           <BaseButton
             variant="secondary"
@@ -167,9 +169,9 @@ function hostAnother() {
 
       <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
 
-      <div class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div class="flex flex-col gap-6">
-          <LeaderboardTable v-if="state.leaderboardShown" :entries="state.teams" />
+          <LeaderboardTable v-if="state.leaderboardShown" heading-hidden :entries="state.teams" />
           <template v-else>
             <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
             <QuestionEditor
@@ -208,7 +210,9 @@ function hostAnother() {
     </template>
 
     <template v-else-if="session.lobby">
-      <h1 class="text-3xl font-extrabold tracking-tight">Game over</h1>
+      <h1 class="text-4xl font-black tracking-tight">Game over</h1>
+      <ConfettiBurst v-if="state && state.teams.length > 0" />
+      <WinnersPodium v-if="state" :entries="state.teams" />
       <LeaderboardTable v-if="state" heading="Final leaderboard" :entries="state.teams" />
       <p v-else class="text-fg-muted">This game has ended. Thanks for hosting!</p>
       <div>
@@ -217,7 +221,7 @@ function hostAnother() {
     </template>
 
     <template v-else>
-      <h1 class="text-3xl font-extrabold tracking-tight">Host a game</h1>
+      <h1 class="text-4xl font-black tracking-tight">Host a game</h1>
       <p class="max-w-prose text-lg text-fg-muted">
         Create a game, put this screen where everyone can see it, and teams join from their phones
         with the Game Code.

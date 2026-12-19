@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, X } from '@lucide/vue';
+import { CaseUpper, Hash, ListChecks, Plus, X } from '@lucide/vue';
 import {
   MAX_ANSWER_TEXT_LENGTH,
   MAX_NUMBER_DIGITS,
@@ -13,7 +13,7 @@ import {
   type AnswerType,
   type OpenQuestionRequest,
 } from '@quick-quiz/game';
-import { computed, reactive, ref, useId, watch } from 'vue';
+import { computed, reactive, ref, useId, watch, type Component } from 'vue';
 import {
   checkDraft,
   copyDraft,
@@ -21,6 +21,7 @@ import {
   type DraftErrors,
   type QuestionDraft,
 } from '@/lib/question-draft.ts';
+import { optionHue } from '@/lib/hues.ts';
 import BaseButton from '../ui/BaseButton.vue';
 import TextField from '../ui/TextField.vue';
 
@@ -43,15 +44,15 @@ const emit = defineEmits<{
 const form = reactive(copyDraft(draft));
 const errors = ref<DraftErrors>({});
 const attempted = ref(false);
-/** The room may be watching the Host Screen, so the answer is blurred while it's typed. */
+/** The room may be watching the Host Screen, so the answer shows as dots while it's typed. */
 const hideAnswers = ref(true);
-const masked = computed(() => (hideAnswers.value ? 'blur-md' : ''));
+const masked = computed(() => (hideAnswers.value ? 'mask-answer' : ''));
 const id = useId();
 
-const answerTypes: { value: AnswerType; label: string; hint: string }[] = [
-  { value: 'letters', label: 'Letters', hint: 'Teams press one letter, A to Z' },
-  { value: 'multiple', label: 'Multiple choice', hint: '2 to 6 options' },
-  { value: 'numbers', label: 'Numbers', hint: 'Teams type a whole number' },
+const answerTypes: { value: AnswerType; label: string; hint: string; icon: Component }[] = [
+  { value: 'letters', label: 'Letters', hint: 'One letter, A to Z', icon: CaseUpper },
+  { value: 'multiple', label: 'Multiple choice', hint: '2 to 6 options', icon: ListChecks },
+  { value: 'numbers', label: 'Numbers', hint: 'A whole number', icon: Hash },
 ];
 
 watch(
@@ -105,25 +106,30 @@ function send() {
 
 <template>
   <form
-    class="flex flex-col gap-6 rounded-3xl bg-surface p-6 shadow-sm"
+    class="flex flex-col gap-6 rounded-3xl bg-surface p-5 sm:p-8"
     novalidate
     aria-label="Next question"
     @submit.prevent="send"
   >
     <fieldset class="flex flex-col gap-2">
-      <legend class="mb-2 font-semibold">Answer type</legend>
+      <legend class="mb-2 font-extrabold">Answer type</legend>
       <div class="grid gap-2 sm:grid-cols-3">
         <label
           v-for="type in answerTypes"
           :key="type.value"
-          class="flex cursor-pointer flex-col rounded-2xl border-2 px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+          class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
           :class="
-            form.answerType === type.value ? 'border-accent bg-surface-sunken' : 'border-border'
+            form.answerType === type.value
+              ? 'border-accent bg-surface-sunken'
+              : 'border-border hover:border-border-strong'
           "
         >
           <input v-model="form.answerType" type="radio" :value="type.value" class="sr-only" />
-          <span class="font-semibold">{{ type.label }}</span>
-          <span class="text-sm text-fg-muted">{{ type.hint }}</span>
+          <component :is="type.icon" class="size-7 shrink-0" aria-hidden="true" />
+          <span>
+            <span class="block font-bold">{{ type.label }}</span>
+            <span class="block text-sm text-fg-muted">{{ type.hint }}</span>
+          </span>
         </label>
       </div>
     </fieldset>
@@ -142,7 +148,7 @@ function send() {
       <span>
         <span class="font-semibold">Hide answers from the room</span>
         <span class="block text-sm text-fg-muted">
-          Blurs the answer while you type it. Untick to check it.
+          Shows dots while you type the answer. Untick to check it.
         </span>
       </span>
     </label>
@@ -165,19 +171,25 @@ function send() {
         autocomplete="off"
         autocapitalize="characters"
         :maxlength="1"
-        class="text-center font-mono uppercase"
+        class="text-center font-black uppercase"
         :class="masked"
         @update:model-value="onLetterInput"
       />
     </div>
 
     <fieldset v-else-if="form.answerType === 'multiple'" class="flex flex-col gap-3">
-      <legend class="mb-2 font-semibold">Options</legend>
+      <legend class="mb-2 font-extrabold">Options</legend>
       <div
         v-for="(option, index) in form.options"
         :key="index"
-        class="grid grid-cols-[1fr_auto_auto] items-end gap-2"
+        class="grid grid-cols-[auto_1fr_auto_auto] items-end gap-2"
       >
+        <span
+          class="flex size-12 items-center justify-center rounded-xl text-xl font-black text-on-hue"
+          :class="optionHue(index)"
+          aria-hidden="true"
+          >{{ OPTION_LETTERS[index] }}</span
+        >
         <TextField
           :model-value="option"
           :label="`Option ${OPTION_LETTERS[index] ?? ''}`"
@@ -187,7 +199,7 @@ function send() {
           @update:model-value="(value: string) => (form.options[index] = value)"
         />
         <label
-          class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+          class="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-2 border-border-strong px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
           :class="hideAnswers ? '' : 'has-checked:border-accent has-checked:bg-surface-sunken'"
         >
           <input
@@ -237,12 +249,12 @@ function send() {
       inputmode="numeric"
       autocomplete="off"
       :maxlength="MAX_NUMBER_DIGITS"
-      class="font-mono"
+      class="font-bold"
       :class="masked"
     />
 
-    <fieldset class="flex flex-col gap-3">
-      <legend class="mb-2 font-semibold">Scoring and timer</legend>
+    <fieldset class="flex flex-col gap-4 border-t-2 border-border pt-5">
+      <legend class="float-left mb-1 w-full font-extrabold">Scoring and timer</legend>
       <div class="grid gap-4 sm:grid-cols-3">
         <TextField
           v-model="form.points"

@@ -3,10 +3,10 @@
  * A short CSS confetti burst for the fastest Team. Decorative only: hidden from
  * screen readers, and not shown at all when the device asks for reduced motion.
  */
-const colours = ['bg-accent', 'bg-success', 'bg-danger', 'bg-focus', 'bg-fg-muted'];
+const colours = ['bg-highlight', 'bg-hue-1', 'bg-hue-2', 'bg-hue-3', 'bg-hue-4', 'bg-hue-5'];
 
 // Fixed pseudo-random spread, so every burst (and every screenshot) looks the same.
-const pieces = Array.from({ length: 40 }, (_, i) => ({
+const pieces = Array.from({ length: 70 }, (_, i) => ({
   colour: colours[i % colours.length] ?? 'bg-accent',
   left: (i * 37) % 100,
   delay: (i * 53) % 600,
@@ -24,7 +24,7 @@ const pieces = Array.from({ length: 40 }, (_, i) => ({
     <span
       v-for="(piece, i) in pieces"
       :key="i"
-      class="confetti absolute -top-4 block h-3 w-2 rounded-sm"
+      class="confetti absolute -top-4 block h-4 w-2.5 rounded-sm"
       :class="piece.colour"
       :style="{
         left: `${String(piece.left)}%`,

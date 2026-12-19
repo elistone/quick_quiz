@@ -12,9 +12,9 @@ const { question, reveal } = defineProps<{
 const outcome = computed(
   () =>
     ({
-      correct: { label: 'Correct!', icon: Check, tone: 'border-success' },
-      wrong: { label: 'Wrong', icon: X, tone: 'border-danger' },
-      'no-answer': { label: 'No answer', icon: Minus, tone: 'border-border' },
+      correct: { label: 'Correct!', icon: Check, tone: 'bg-correct text-on-hue' },
+      wrong: { label: 'Wrong', icon: X, tone: 'bg-wrong text-on-hue' },
+      'no-answer': { label: 'No answer', icon: Minus, tone: 'bg-surface text-fg' },
     })[reveal.outcome],
 );
 
@@ -40,39 +40,51 @@ const fastest = computed(() => {
 
 <template>
   <section
-    class="flex flex-col gap-4 rounded-3xl border-4 bg-surface p-6 text-center"
+    class="flex flex-col gap-5 rounded-3xl p-6 text-center"
     :class="outcome.tone"
     :aria-label="`Question ${String(question.number)}: the answer`"
     data-testid="reveal"
   >
     <ConfettiBurst v-if="reveal.youWereFastest" />
-    <p class="text-sm font-semibold text-fg-muted">The answer was</p>
-    <p
-      class="flex flex-wrap items-baseline justify-center gap-x-3 text-4xl font-extrabold break-words"
-    >
-      <span>{{ reveal.answerText }}</span>
-      <span
-        v-if="question.answerType !== 'numbers'"
-        class="font-mono text-2xl text-fg-muted"
-        :aria-label="`Answer key ${reveal.answerKey}`"
-        >{{ reveal.answerKey }}</span
+    <div class="flex flex-col items-center gap-2">
+      <component
+        :is="outcome.icon"
+        class="size-20 animate-pop"
+        stroke-width="3.5"
+        aria-hidden="true"
+      />
+      <p class="text-4xl font-black tracking-tight" role="status">
+        {{ outcome.label }}
+        <span class="block text-2xl font-extrabold">{{ points }}</span>
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-1 rounded-2xl bg-surface p-5 text-fg">
+      <p class="text-sm font-semibold text-fg-muted">The answer was</p>
+      <p
+        class="flex flex-wrap items-baseline justify-center gap-x-3 text-4xl font-black break-words"
       >
-    </p>
+        <span>{{ reveal.answerText }}</span>
+        <span
+          v-if="question.answerType !== 'numbers'"
+          class="text-2xl text-fg-muted"
+          :aria-label="`Answer key ${reveal.answerKey}`"
+          >{{ reveal.answerKey }}</span
+        >
+      </p>
+      <p class="mt-2 text-fg-muted">
+        You answered
+        <span class="font-bold text-fg">{{
+          question.yourAnswer === null ? 'nothing' : describe(question.yourAnswer)
+        }}</span>
+      </p>
+    </div>
 
-    <p class="flex items-center justify-center gap-2 text-2xl font-bold" role="status">
-      <component :is="outcome.icon" class="size-7" aria-hidden="true" />{{ outcome.label }}
-      <span>{{ points }}</span>
-    </p>
-
-    <p class="text-fg-muted">
-      You answered
-      <span class="font-semibold text-fg">{{
-        question.yourAnswer === null ? 'nothing' : describe(question.yourAnswer)
-      }}</span>
-    </p>
-
-    <p v-if="fastest" class="flex items-center justify-center gap-2 text-lg font-semibold">
-      <Zap class="size-5" aria-hidden="true" />Fastest: {{ fastest }}
+    <p
+      v-if="fastest"
+      class="flex items-center justify-center gap-2 self-center rounded-full bg-highlight px-5 py-2 text-lg font-extrabold text-on-highlight"
+    >
+      <Zap class="size-5 fill-current" aria-hidden="true" />Fastest: {{ fastest }}
     </p>
   </section>
 </template>

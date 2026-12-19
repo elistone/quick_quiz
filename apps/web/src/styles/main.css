@@ -4,57 +4,86 @@
  * Design tokens. Components use the semantic colours below (bg-surface, text-fg,
  * bg-accent, ...) and never raw palette colours, so light and dark mode come from
  * the tokens alone. Theme follows the OS; [data-theme] on <html> overrides it.
+ *
+ * The look is a game show: cobalt by day, a dark stage with buzzer yellow by night.
  */
 :root {
-  --qq-bg: #f6f7fb;
+  --qq-bg: #eaeeff;
   --qq-surface: #ffffff;
-  --qq-surface-sunken: #eef0f6;
-  --qq-fg: #14161f;
-  --qq-fg-muted: #555b6e;
-  --qq-border: #d5d9e4;
-  --qq-accent: #4f46e5;
-  --qq-accent-hover: #4338ca;
+  --qq-surface-sunken: #e0e6fd;
+  --qq-fg: #14153a;
+  --qq-fg-muted: #4c5077;
+  --qq-border: #c5cdf0;
+  --qq-border-strong: #747bab;
+  --qq-accent: #3329e0;
+  --qq-accent-hover: #271fb8;
   --qq-accent-fg: #ffffff;
-  --qq-danger: #b42318;
+  --qq-danger: #bd1e3c;
   --qq-danger-fg: #ffffff;
-  --qq-success: #067647;
-  --qq-focus: #4f46e5;
+  --qq-success: #076b43;
+  --qq-focus: #3329e0;
+
+  /* The same in both themes. */
+  --qq-stage: #1c1a6b;
+  --qq-stage-fg: #ffffff;
+  --qq-highlight: #ffd02e;
+  --qq-silver: #ccd4ea;
+  --qq-bronze: #eba878;
+  --qq-on-highlight: #14153a;
+
+  /*
+   * One hue per option (A to F) and for Team badges, all with white text. No plain
+   * green or red: before the reveal, a colour must not hint at right or wrong.
+   */
+  --qq-hue-1: #1d5fd6;
+  --qq-hue-2: #bf1f78;
+  --qq-hue-3: #0b7083;
+  --qq-hue-4: #b34700;
+  --qq-hue-5: #7a35e0;
+  --qq-hue-6: #786000;
+  --qq-on-hue: #ffffff;
+
+  /* Fills for the reveal and Evil Mode, also with white text. */
+  --qq-correct: #076b43;
+  --qq-wrong: #b51b39;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --qq-bg: #0d0f16;
-    --qq-surface: #161925;
-    --qq-surface-sunken: #1f2333;
-    --qq-fg: #eef0f7;
-    --qq-fg-muted: #a6adc2;
-    --qq-border: #343a50;
-    --qq-accent: #8b93ff;
-    --qq-accent-hover: #a5abff;
-    --qq-accent-fg: #0d0f16;
-    --qq-danger: #ff8a80;
-    --qq-danger-fg: #0d0f16;
-    --qq-success: #5fd39a;
-    --qq-focus: #a5abff;
+    --qq-bg: #0e0f33;
+    --qq-surface: #1b1d52;
+    --qq-surface-sunken: #272a69;
+    --qq-fg: #f4f5ff;
+    --qq-fg-muted: #b9bdea;
+    --qq-border: #3c4088;
+    --qq-border-strong: #8288d6;
+    --qq-accent: #ffd02e;
+    --qq-accent-hover: #ffdf70;
+    --qq-accent-fg: #14153a;
+    --qq-danger: #ff93a4;
+    --qq-danger-fg: #14153a;
+    --qq-success: #62e2ab;
+    --qq-focus: #ffd02e;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --qq-bg: #0d0f16;
-  --qq-surface: #161925;
-  --qq-surface-sunken: #1f2333;
-  --qq-fg: #eef0f7;
-  --qq-fg-muted: #a6adc2;
-  --qq-border: #343a50;
-  --qq-accent: #8b93ff;
-  --qq-accent-hover: #a5abff;
-  --qq-accent-fg: #0d0f16;
-  --qq-danger: #ff8a80;
-  --qq-danger-fg: #0d0f16;
-  --qq-success: #5fd39a;
-  --qq-focus: #a5abff;
+  --qq-bg: #0e0f33;
+  --qq-surface: #1b1d52;
+  --qq-surface-sunken: #272a69;
+  --qq-fg: #f4f5ff;
+  --qq-fg-muted: #b9bdea;
+  --qq-border: #3c4088;
+  --qq-border-strong: #8288d6;
+  --qq-accent: #ffd02e;
+  --qq-accent-hover: #ffdf70;
+  --qq-accent-fg: #14153a;
+  --qq-danger: #ff93a4;
+  --qq-danger-fg: #14153a;
+  --qq-success: #62e2ab;
+  --qq-focus: #ffd02e;
   color-scheme: dark;
 }
 
@@ -66,6 +95,7 @@
   --color-fg: var(--qq-fg);
   --color-fg-muted: var(--qq-fg-muted);
   --color-border: var(--qq-border);
+  --color-border-strong: var(--qq-border-strong);
   --color-accent: var(--qq-accent);
   --color-accent-hover: var(--qq-accent-hover);
   --color-accent-fg: var(--qq-accent-fg);
@@ -73,6 +103,21 @@
   --color-danger-fg: var(--qq-danger-fg);
   --color-success: var(--qq-success);
   --color-focus: var(--qq-focus);
+  --color-stage: var(--qq-stage);
+  --color-stage-fg: var(--qq-stage-fg);
+  --color-highlight: var(--qq-highlight);
+  --color-silver: var(--qq-silver);
+  --color-bronze: var(--qq-bronze);
+  --color-on-highlight: var(--qq-on-highlight);
+  --color-hue-1: var(--qq-hue-1);
+  --color-hue-2: var(--qq-hue-2);
+  --color-hue-3: var(--qq-hue-3);
+  --color-hue-4: var(--qq-hue-4);
+  --color-hue-5: var(--qq-hue-5);
+  --color-hue-6: var(--qq-hue-6);
+  --color-on-hue: var(--qq-on-hue);
+  --color-correct: var(--qq-correct);
+  --color-wrong: var(--qq-wrong);
 }
 
 @layer base {
@@ -86,7 +131,82 @@
     @apply min-h-dvh;
   }
 
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-focus;
+    @apply outline-3 outline-offset-2 outline-focus;
+  }
+}
+
+/* A physical button: a darker bottom edge that flattens when pressed. Works on any fill. */
+@utility chunky {
+  box-shadow: inset 0 -0.3rem 0 rgb(10 10 50 / 0.2);
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    background-color 150ms;
+
+  &:active:not(:disabled) {
+    box-shadow: inset 0 0 0 rgb(10 10 50 / 0.2);
+    transform: translateY(0.15rem);
+  }
+}
+
+/* Shows dots instead of text, while the field itself stays visible. */
+@utility mask-answer {
+  -webkit-text-security: disc;
+}
+
+/*
+ * Motion moves things but never fades them, so text keeps its contrast throughout.
+ * All of it is off when the device asks for reduced motion.
+ */
+@utility animate-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: qq-pop 380ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+}
+
+@utility animate-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: qq-rise 420ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+}
+
+@utility animate-tick {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: qq-tick 1s ease-out infinite;
+  }
+}
+
+@keyframes qq-pop {
+  from {
+    transform: scale(0.85);
+  }
+}
+
+@keyframes qq-rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes qq-tick {
+  0% {
+    transform: scale(1.15);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* <TransitionGroup name="rank">: rows slide to their new place. */
+.rank-move {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 600ms cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 }

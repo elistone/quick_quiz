@@ -2,7 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
+import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
+import HowToPlay from '@/components/lobby/HowToPlay.vue';
 import TeamList from '@/components/lobby/TeamList.vue';
 import ScoreHeader from '@/components/team/ScoreHeader.vue';
 import TeamQuestion from '@/components/team/TeamQuestion.vue';
@@ -71,7 +73,7 @@ async function leave() {
     <p v-if="resuming" role="status" class="text-fg-muted">Rejoining your game…</p>
 
     <template v-else-if="session.removed">
-      <h1 class="text-3xl font-extrabold tracking-tight">You’re out of the game</h1>
+      <h1 class="text-4xl font-black tracking-tight">You’re out of the game</h1>
       <p role="status" class="text-lg text-fg-muted">
         The Host removed your team. You can join again with the Game Code.
       </p>
@@ -81,7 +83,8 @@ async function leave() {
     </template>
 
     <template v-else-if="session.ended">
-      <h1 class="text-3xl font-extrabold tracking-tight">Game over</h1>
+      <h1 class="text-4xl font-black tracking-tight">Game over</h1>
+      <WinnersPodium v-if="state?.leaderboard" :entries="state.leaderboard" />
       <LeaderboardTable
         v-if="state?.leaderboard"
         heading="Final leaderboard"
@@ -118,15 +121,19 @@ async function leave() {
         :question="question"
         :reveal="question.reveal"
       />
-      <div v-else class="flex flex-col gap-2 rounded-3xl bg-surface p-6 text-center">
-        <p v-if="question?.status === 'cancelled'" class="text-fg-muted">
+      <div
+        v-else
+        class="flex flex-col gap-2 rounded-3xl bg-highlight p-6 text-center text-on-highlight"
+      >
+        <p v-if="question?.status === 'cancelled'">
           The Host cancelled that question. Nobody scored.
         </p>
-        <p class="text-lg font-semibold" role="status">
+        <p class="text-xl font-extrabold" role="status">
           {{ question ? 'Waiting for the next question…' : 'Waiting for the Host to start…' }}
         </p>
       </div>
 
+      <HowToPlay v-if="!question" />
       <TeamList v-if="!question" :teams="session.lobby.teams" :highlight-team-id="session.teamId" />
       <ConfirmDialog
         title="Leave this game?"
@@ -142,7 +149,7 @@ async function leave() {
     </template>
 
     <template v-else-if="error">
-      <h1 class="text-3xl font-extrabold tracking-tight">Couldn't rejoin</h1>
+      <h1 class="text-4xl font-black tracking-tight">Couldn't rejoin</h1>
       <p role="alert" class="font-medium text-danger">{{ error }}</p>
       <BaseButton as-child size="lg" block>
         <RouterLink to="/join">Join a game</RouterLink>
