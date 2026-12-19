@@ -12,3 +12,8 @@ minimumReleaseAge: 10080
 # esbuild's postinstall only verifies its platform binary, which pnpm already installs as an optional dependency.
 allowBuilds:
   esbuild: false
+
+# Security fixes these packages don't pick up themselves. Remove each once its parent allows the fixed version.
+overrides:
+  js-beautify>glob: 14.0.8
+  editorconfig@3>minimatch: 11.0.10
