@@ -11,7 +11,8 @@ export interface ServerOptions {
   staticDir?: string | undefined;
   version?: string;
   allowedOrigins?: string[];
-  trustProxy?: boolean;
+  /** How many of your own reverse proxies sit in front; see RealtimeOptions. */
+  trustedProxies?: number;
   maxGamesPerAddress?: number;
   rateLimit?: { max: number; windowMs: number };
   logger?: FastifyServerOptions['logger'];
@@ -48,7 +49,7 @@ export async function buildServer(options: ServerOptions = {}) {
     now: options.now ?? Date.now,
     log: app.log,
     allowedOrigins: options.allowedOrigins ?? [],
-    trustProxy: options.trustProxy ?? false,
+    trustedProxies: options.trustedProxies ?? 0,
     maxGamesPerAddress: options.maxGamesPerAddress ?? 5,
     rateLimit: options.rateLimit ?? { max: 30, windowMs: 10_000 },
     sweepIntervalMs: options.sweepIntervalMs ?? 60_000,

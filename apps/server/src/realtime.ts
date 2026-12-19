@@ -48,8 +48,11 @@ export interface RealtimeOptions {
   log: FastifyBaseLogger;
   /** Origins allowed to connect besides the server's own host (exact `scheme://host[:port]`). */
   allowedOrigins: string[];
-  /** Trust X-Forwarded-For for client addresses (only behind your own reverse proxy). */
-  trustProxy: boolean;
+  /**
+   * How many of your own reverse proxies add to X-Forwarded-For; 0 ignores the header.
+   * Clients can put anything at the front of it, so only the entries your proxies added count.
+   */
+  trustedProxies: number;
   /** Most live Games one network address may host at once. */
   maxGamesPerAddress: number;
   /** Most requests one connection may send per window. */
@@ -83,11 +86,12 @@ function isAllowedOrigin(origin: string | undefined, host: string | undefined, a
   }
 }
 
-function clientAddress(socket: GameSocket, trustProxy: boolean): string {
+function clientAddress(socket: GameSocket, trustedProxies: number): string {
   const forwarded = socket.handshake.headers['x-forwarded-for'];
-  if (trustProxy && typeof forwarded === 'string') {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
+  if (trustedProxies > 0 && typeof forwarded === 'string') {
+    // Each proxy appends the address it saw, so count back from the end.
+    const address = forwarded.split(',').at(-trustedProxies)?.trim();
+    if (address) return address;
   }
   return socket.handshake.address;
 }
@@ -247,7 +251,7 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
   }
 
   io.on('connection', (socket: GameSocket) => {
-    socket.data.address = clientAddress(socket, options.trustProxy);
+    socket.data.address = clientAddress(socket, options.trustedProxies);
     socket.data.limiter = new RateLimiter(options.rateLimit.max, options.rateLimit.windowMs);
 
     handle<HostCreated>(socket, 'host:create', (_payload, ack) => {

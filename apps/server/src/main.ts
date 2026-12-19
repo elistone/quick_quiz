@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { buildServer } from './app.ts';
+import { parseTrustedProxies } from './trusted-proxies.ts';
 
 const port = Number(process.env['PORT'] ?? 3000);
 const host = process.env['HOST'] ?? '0.0.0.0';
@@ -16,12 +17,12 @@ const allowedOrigins = (process.env['QQ_ALLOWED_ORIGINS'] ?? '')
       throw new Error(`QQ_ALLOWED_ORIGINS has an invalid origin: ${origin}`);
     }
   });
-const trustProxy = process.env['QQ_TRUST_PROXY'] === 'true';
+const trustedProxies = parseTrustedProxies(process.env['QQ_TRUST_PROXY']);
 
 const { app } = await buildServer({
   staticDir,
   allowedOrigins,
-  trustProxy,
+  trustedProxies,
   version: process.env['QQ_VERSION'] ?? 'dev',
   logger: { level: process.env['LOG_LEVEL'] ?? 'info' },
 });
