@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta
       name="description"
       content="Run a live quiz. Teams join from their phones with a Game Code."
@@ -19,7 +22,15 @@
     <title>Quick Quiz</title>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- The launch screen, until the app replaces it. -->
+    <div id="app">
+      <div
+        style="display: grid; place-items: center; height: 100dvh; background: #1c1a6b"
+        aria-hidden="true"
+      >
+        <img src="/favicon.svg" alt="" width="112" height="112" />
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

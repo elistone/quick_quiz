@@ -27,17 +27,6 @@ export const Letters: Story = {
   },
 };
 
-export const LettersAnswered: Story = {
-  args: { chosen: 'V', disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Q/V' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  },
-};
-
 const options = ['Stockholm', 'Oslo', 'Helsinki', 'A very long option that has to wrap onto lines'];
 
 const multipleBase = {
@@ -57,11 +46,6 @@ export const MultipleChoice: StoryObj<typeof MultipleChoicePad> = {
     await userEvent.click(canvas.getByRole('button', { name: /Oslo/ }));
     await expect(args.onAnswer).toHaveBeenCalledWith('B');
   },
-};
-
-export const MultipleChoiceAnswered: StoryObj<typeof MultipleChoicePad> = {
-  ...multipleBase,
-  args: { options, chosen: 'B', disabled: true },
 };
 
 const numbersBase = {
@@ -100,9 +84,4 @@ export const NumbersStopAtTenDigits: StoryObj<typeof NumbersPad> = {
     await expect(canvas.getByRole('button', { name: '9' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Send' })).toBeEnabled();
   },
-};
-
-export const NumbersAnswered: StoryObj<typeof NumbersPad> = {
-  ...numbersBase,
-  args: { chosen: '1966', disabled: true },
 };

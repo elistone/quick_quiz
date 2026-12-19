@@ -14,7 +14,7 @@ const outcome = computed(
     ({
       correct: { label: 'Correct!', icon: Check, tone: 'bg-correct text-on-hue' },
       wrong: { label: 'Wrong', icon: X, tone: 'bg-wrong text-on-hue' },
-      'no-answer': { label: 'No answer', icon: Minus, tone: 'bg-surface text-fg' },
+      'no-answer': { label: 'No answer', icon: Minus, tone: 'bg-surface-sunken text-fg' },
     })[reveal.outcome],
 );
 
@@ -40,7 +40,7 @@ const fastest = computed(() => {
 
 <template>
   <section
-    class="flex flex-1 flex-col justify-center gap-6 rounded-3xl p-6 text-center"
+    class="-mx-4 -mt-4 -mb-[max(1rem,env(safe-area-inset-bottom))] flex flex-1 animate-burst flex-col justify-center gap-6 p-6 text-center"
     :class="outcome.tone"
     :aria-label="`Question ${String(question.number)}: the answer`"
     data-testid="reveal"

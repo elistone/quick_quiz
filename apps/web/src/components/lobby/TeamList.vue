@@ -11,28 +11,27 @@ const { teams, highlightTeamId } = defineProps<{
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="team-list-heading">
-    <h2 id="team-list-heading" class="text-lg font-extrabold">
-      Teams <span class="text-fg-muted">({{ teams.length }})</span>
+    <h2 id="team-list-heading" class="text-center font-extrabold">
+      {{ teams.length === 1 ? '1 team is here' : `${String(teams.length)} teams are here` }}
     </h2>
-    <p
-      v-if="teams.length === 0"
-      class="rounded-2xl border border-dashed border-border p-6 text-center text-fg-muted"
-    >
-      Waiting for teams to join…
-    </p>
-    <ul v-else class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+    <ul class="flex flex-wrap justify-center gap-x-1 gap-y-4" aria-live="polite">
       <li
         v-for="team in teams"
         :key="team.id"
-        class="flex animate-pop items-center gap-3 rounded-2xl border-2 p-2 pr-4"
-        :class="
-          team.connected ? 'border-transparent bg-surface' : 'border-dashed border-border-strong'
-        "
+        class="flex w-22 animate-pop flex-col items-center gap-1.5 text-center"
       >
-        <TeamBadge :name="team.name" />
-        <span class="truncate font-bold">{{ team.name }}</span>
+        <TeamBadge
+          :name="team.name"
+          size="lg"
+          :class="
+            team.connected ? '' : 'outline-3 outline-offset-2 outline-border-strong outline-dashed'
+          "
+        />
+        <span class="line-clamp-3 w-full text-sm leading-tight font-bold wrap-anywhere">{{
+          team.name
+        }}</span>
         <span v-if="team.id === highlightTeamId" class="text-sm text-fg-muted">(you)</span>
-        <span v-if="!team.connected" class="ml-auto text-sm text-fg-muted">away</span>
+        <span v-if="!team.connected" class="text-sm text-fg-muted">away</span>
       </li>
     </ul>
   </section>

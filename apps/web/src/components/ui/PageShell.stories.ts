@@ -15,5 +15,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const TeamScreen: Story = { args: { title: 'Game over' } };
-export const StartScreen: Story = { args: { bare: true } };
+export const TeamScreen: Story = {
+  args: { title: 'Game over', stage: true },
+  globals: { theme: 'dark' },
+};
+export const StartScreen: Story = {
+  args: { bare: true, stage: true },
+  globals: { theme: 'dark' },
+};
+export const HostScreen: Story = { args: { title: 'Lobby', width: 'wide' } };

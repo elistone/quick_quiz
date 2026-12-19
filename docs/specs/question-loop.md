@@ -46,6 +46,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - Numbers: never empty, compared exactly as integers (`007` is 7).
 - A Team answers with one tap on a Letters or Multiple Choice pad, or by typing digits and pressing Send on a Numbers pad. The answer locks straight away: speed counts for the Fastest Bonus.
 - A Team that joins while a Question is Open can answer it. Teams may join at any time.
+- Once a Team has answered, or time is up, its phone says so in place of the pad.
 - While an Evil Mode Question is Open, phones show 😈 and "Evil Mode: wrong answers lose points".
 
 ## What the room and the phones see
@@ -55,6 +56,8 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
 - **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.
 - **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.
+
+- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off.
 
 ## Scoring at the reveal
 
@@ -69,7 +72,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - Phones receive public fields only: Team id (not a secret; the lobby already shows it), name, Score, rank, away.
 - Each phone always shows its own Score and rank in a header, updated after each reveal and Score Adjustment.
 - The Host can make a Score Adjustment (a whole number, up or down) at any time. It applies immediately. Mistakes in a Revealed Question are fixed this way.
-- A Team that leaves keeps its Score and stays on the Leaderboard, marked away. Joining the same Game from the same phone with the same Team name puts it back with its Score.
+- A Team leaves from the menu on its phone, which says what leaving means. It keeps its Score and stays on the Leaderboard, marked away. Joining the same Game from the same phone with the same Team name puts it back with its Score.
 - The Host can remove a Team, after confirming. Its Score and any answer in play are discarded, its name is free again and its rejoin token stops working. It may join again as a new Team from 0.
 
 ## Disconnects

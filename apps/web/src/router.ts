@@ -4,7 +4,7 @@ import HomeView from './views/HomeView.vue';
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView, meta: { title: '' } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: '', stage: true } },
     {
       path: '/host',
       name: 'host',
@@ -15,13 +15,13 @@ export const router = createRouter({
       path: '/join/:gameCode?',
       name: 'join',
       component: () => import('./views/JoinView.vue'),
-      meta: { title: 'Join a game' },
+      meta: { title: 'Join a game', stage: true },
     },
     {
       path: '/play',
       name: 'play',
       component: () => import('./views/PlayView.vue'),
-      meta: { title: 'Playing' },
+      meta: { title: 'Playing', stage: true },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -33,6 +33,9 @@ export const router = createRouter({
 });
 
 router.afterEach((to) => {
+  // Team screens are always the dark stage; the Host Screen follows the device.
+  if (to.meta['stage']) document.documentElement.dataset['theme'] = 'dark';
+  else delete document.documentElement.dataset['theme'];
   const title = typeof to.meta['title'] === 'string' ? to.meta['title'] : '';
   document.title = title ? `${title} · Quick Quiz` : 'Quick Quiz';
 });

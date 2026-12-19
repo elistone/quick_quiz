@@ -3,7 +3,7 @@ import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 
 export type ButtonVariant =
-  'primary' | 'secondary' | 'ghost' | 'danger' | 'highlight' | 'stage' | 'tile';
+  'primary' | 'secondary' | 'ghost' | 'danger' | 'highlight' | 'stage' | 'key' | 'tile';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'key' | 'xl';
 
 const {
@@ -34,6 +34,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger: 'chunky bg-danger text-danger-fg hover:opacity-90',
   highlight: 'chunky bg-highlight text-on-highlight',
   stage: 'border-2 border-border-strong text-stage-fg transition-transform active:scale-98',
+  key: 'chunky bg-key text-fg',
   tile: 'chunky text-on-hue',
 };
 

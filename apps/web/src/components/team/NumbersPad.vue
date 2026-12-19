@@ -4,17 +4,14 @@ import { MAX_NUMBER_DIGITS } from '@quick-quiz/game';
 import { computed, ref } from 'vue';
 import BaseButton from '../ui/BaseButton.vue';
 
-const { disabled, chosen } = defineProps<{
-  /** Locked: answered already, or not Open. */
+const { disabled } = defineProps<{
+  /** True while an answer is on its way. */
   disabled?: boolean;
-  /** This Team's answer, if it gave one. */
-  chosen?: string | null | undefined;
 }>();
 
 const emit = defineEmits<{ answer: [digits: string] }>();
 
 const typed = ref('');
-const shown = computed(() => chosen ?? typed.value);
 const full = computed(() => typed.value.length >= MAX_NUMBER_DIGITS);
 
 function press(digit: string) {
@@ -35,16 +32,16 @@ function send() {
     <output
       class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-black tabular-nums break-all"
       aria-live="polite"
-      :aria-label="shown ? `Your answer: ${shown}` : 'Your answer: nothing typed yet'"
+      :aria-label="typed ? `Your answer: ${typed}` : 'Your answer: nothing typed yet'"
     >
-      {{ shown || '–' }}
+      {{ typed || '–' }}
     </output>
     <div class="grid grid-cols-3 gap-2" role="group" aria-label="Number pad">
       <BaseButton
         v-for="digit in ['1', '2', '3', '4', '5', '6', '7', '8', '9']"
         :key="digit"
         size="key"
-        variant="secondary"
+        variant="key"
         :disabled="disabled || full"
         @click="press(digit)"
       >
@@ -52,14 +49,14 @@ function send() {
       </BaseButton>
       <BaseButton
         size="key"
-        variant="secondary"
+        variant="key"
         aria-label="Delete last digit"
         :disabled="disabled || !typed"
         @click="backspace"
       >
         <Delete class="size-7" aria-hidden="true" />
       </BaseButton>
-      <BaseButton size="key" variant="secondary" :disabled="disabled || full" @click="press('0')">
+      <BaseButton size="key" variant="key" :disabled="disabled || full" @click="press('0')">
         0
       </BaseButton>
       <BaseButton size="key" :disabled="disabled || !typed" @click="send">Send</BaseButton>

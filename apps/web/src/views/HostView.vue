@@ -14,6 +14,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import FullScreenButton from '@/components/ui/FullScreenButton.vue';
 import PageShell from '@/components/ui/PageShell.vue';
+import SoundToggle from '@/components/ui/SoundToggle.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { teamOrderKey } from '@/lib/hues.ts';
@@ -29,6 +30,7 @@ import {
 } from '@/lib/loaded-quiz.ts';
 import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
+import { play } from '@/lib/sounds.ts';
 import { useHostSession } from '@/stores/game-session.ts';
 
 const session = useHostSession();
@@ -65,6 +67,34 @@ const showEditor = computed(() => !question.value || (!inPlay.value && editing.v
 const msLeft = useCountdown(
   () => (question.value?.status === 'open' ? question.value.closesAt : undefined),
   () => session.serverClockOffset,
+);
+
+// The room hears the Game from this screen.
+watch(
+  () => session.lobby?.teams.length ?? 0,
+  (count, before) => {
+    if (live.value && count > before) play('join');
+  },
+);
+watch(
+  () => question.value?.status,
+  (status, before) => {
+    if (status === 'open') play('open');
+    else if (status === 'closed' && before === 'open') play('closed');
+    else if (status === 'revealed' && before === 'closed') play('correct');
+  },
+);
+watch(
+  () => Math.ceil(msLeft.value / 1000),
+  (seconds) => {
+    if (seconds > 0 && seconds <= 5) play('tick');
+  },
+);
+watch(
+  () => session.lobby?.status,
+  (status, before) => {
+    if (status === 'ended' && before === 'lobby') play('fanfare');
+  },
 );
 
 const heading = computed(() => {
@@ -216,6 +246,7 @@ function hostAnother() {
             </template>
           </ConfirmDialog>
         </div>
+        <SoundToggle />
         <FullScreenButton />
       </div>
     </template>

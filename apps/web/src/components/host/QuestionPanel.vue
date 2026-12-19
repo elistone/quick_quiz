@@ -123,7 +123,6 @@ function signed(points: number): string {
       v-if="question.status === 'open'"
       :ms-left="msLeft"
       :total-ms="setup.timerSeconds * 1000"
-      size="lg"
     />
     <p v-else-if="question.status === 'closed'" class="text-2xl font-extrabold">
       Time’s up! Answers are closed.

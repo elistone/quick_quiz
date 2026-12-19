@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LogOut } from '@lucide/vue';
 import { computed, onMounted, provide, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
@@ -7,17 +6,19 @@ import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
 import HowToPlay from '@/components/lobby/HowToPlay.vue';
 import TeamList from '@/components/lobby/TeamList.vue';
+import WaitingScene from '@/components/lobby/WaitingScene.vue';
+import PlayMenu from '@/components/team/PlayMenu.vue';
 import ScoreHeader from '@/components/team/ScoreHeader.vue';
 import TeamQuestion from '@/components/team/TeamQuestion.vue';
 import TeamRevealCard from '@/components/team/TeamRevealCard.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
 import { buzz } from '@/lib/haptics.ts';
 import { teamOrderKey } from '@/lib/hues.ts';
 import { errorMessage } from '@/lib/error-messages.ts';
+import { play } from '@/lib/sounds.ts';
 import { useTeamSession } from '@/stores/game-session.ts';
 
 const router = useRouter();
@@ -52,7 +53,9 @@ const title = computed(() => {
 watch(
   () => question.value?.reveal,
   (reveal, before) => {
-    if (reveal && !before && reveal.outcome !== 'no-answer') buzz(reveal.outcome);
+    if (!reveal || before || reveal.outcome === 'no-answer') return;
+    buzz(reveal.outcome);
+    play(reveal.outcome);
   },
 );
 
@@ -80,10 +83,12 @@ onMounted(async () => {
 async function answer(value: string) {
   answering.value = true;
   buzz('tap');
+  play('tap');
   answerError.value = undefined;
   const res = await session.answer(value);
   answering.value = false;
-  if (!res.ok) answerError.value = errorMessage(res.error);
+  if (res.ok) play('lock');
+  else answerError.value = errorMessage(res.error);
 }
 
 async function leave() {
@@ -93,27 +98,10 @@ async function leave() {
 </script>
 
 <template>
-  <PageShell :title="title">
+  <PageShell stage :title="title">
     <template v-if="session.lobby && state && !title" #bar>
       <ScoreHeader :name="state.you.name" :score="state.you.score" :rank="state.you.rank" />
-      <ConfirmDialog
-        title="Leave this game?"
-        description="Your team keeps its name and score. To come back, join from this phone with the same team name."
-        confirm-label="Leave game"
-        cancel-label="Keep playing"
-        @confirm="leave"
-      >
-        <template #trigger>
-          <button
-            type="button"
-            aria-label="Leave game"
-            title="Leave game"
-            class="flex size-11 shrink-0 items-center justify-center rounded-xl text-stage-fg focus-visible:outline-highlight active:scale-95"
-          >
-            <LogOut class="size-6" aria-hidden="true" />
-          </button>
-        </template>
-      </ConfirmDialog>
+      <PlayMenu @leave="leave" />
     </template>
     <ConnectionBanner :connection="session.connection" />
 
@@ -164,20 +152,20 @@ async function leave() {
         :question="question"
         :reveal="question.reveal"
       />
-      <div
+      <WaitingScene
         v-else
-        class="flex flex-col gap-2 rounded-3xl bg-highlight p-6 text-center text-on-highlight"
-      >
-        <p v-if="question?.status === 'cancelled'">
-          The Host cancelled that question. Nobody scored.
-        </p>
-        <p class="text-xl font-extrabold" role="status">
-          {{ question ? 'Waiting for the next question…' : 'Waiting for the Host to start…' }}
-        </p>
-      </div>
+        :name="state.you.name"
+        :heading="question ? undefined : 'You’re in!'"
+        :note="
+          question?.status === 'cancelled'
+            ? 'The Host cancelled that question. Nobody scored.'
+            : undefined
+        "
+        :message="question ? 'Waiting for the next question…' : 'Waiting for the Host to start…'"
+      />
 
-      <HowToPlay v-if="!question" />
       <TeamList v-if="!question" :teams="session.lobby.teams" :highlight-team-id="session.teamId" />
+      <HowToPlay v-if="!question" />
     </template>
 
     <template v-else-if="error">

@@ -3,7 +3,7 @@ import type { ErrorCode, JoinGameRequest } from '@quick-quiz/game';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import JoinGameForm from '@/components/join/JoinGameForm.vue';
-import type { JoinServerError } from '@/components/join/join-types.ts';
+import type { JoinServerError, JoinStep } from '@/components/join/join-types.ts';
 import PageShell from '@/components/ui/PageShell.vue';
 import { errorMessage, type ClientErrorCode } from '@/lib/error-messages.ts';
 import { useTeamSession } from '@/stores/game-session.ts';
@@ -11,6 +11,7 @@ import { useTeamSession } from '@/stores/game-session.ts';
 const route = useRoute();
 const router = useRouter();
 const session = useTeamSession();
+const step = ref<JoinStep>('code');
 const pending = ref(false);
 const serverError = ref<JoinServerError>();
 
@@ -32,6 +33,10 @@ function fieldFor(code: ClientErrorCode): JoinServerError['field'] {
   return 'form';
 }
 
+const toCode = () => {
+  step.value = 'code';
+};
+
 onMounted(() => {
   // Already in a game on this phone: go straight back to it.
   if (session.hasSavedSession) void router.replace({ name: 'play' });
@@ -50,8 +55,9 @@ async function join(request: JoinGameRequest) {
 </script>
 
 <template>
-  <PageShell title="Join a game" back>
+  <PageShell stage title="Join a game" :back="step === 'name' ? toCode : true">
     <JoinGameForm
+      v-model:step="step"
       :initial-game-code="initialGameCode"
       :pending="pending"
       :server-error="serverError"
