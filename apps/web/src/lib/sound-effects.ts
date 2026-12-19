@@ -29,11 +29,11 @@ interface Noise {
   attack?: number;
 }
 
-type Layer = Tone | Noise;
+export type Layer = Tone | Noise;
 
 const C5 = 523.25;
 /** A note, in semitones above the C in the middle of a phone speaker's range. */
-const note = (semitones: number) => C5 * 2 ** (semitones / 12);
+export const note = (semitones: number) => C5 * 2 ** (semitones / 12);
 
 /** A struck bell: the note, plus two fainter ones above that die away sooner. */
 const bell = (at: number, semitones: number, seconds: number, volume = 0.2): Layer[] => [
@@ -157,18 +157,22 @@ export const EFFECTS = {
 
 export type Sound = keyof typeof EFFECTS;
 
-/** Evens out how loud the effects are: the short, quiet ones get a push. */
-const LEVELS: Partial<Record<Sound, number>> = {
-  tap: 2.5,
-  tick: 7,
-  lock: 1.2,
-  wrong: 1.8,
-  missed: 1.4,
-  join: 1.8,
-  closed: 2.4,
-  reveal: 1.4,
-  whoosh: 2.4,
-  shuffle: 1.7,
+/** Evens out how loud the effects are, measured through the desk. */
+const LEVELS: Record<Sound, number> = {
+  tap: 0.9,
+  lock: 0.8,
+  correct: 1.45,
+  fastest: 1.55,
+  wrong: 1.9,
+  missed: 1.35,
+  join: 1.4,
+  open: 1.05,
+  tick: 1.85,
+  closed: 0.9,
+  reveal: 0.8,
+  whoosh: 2.25,
+  shuffle: 2.15,
+  podium: 1.15,
 };
 
 /** Seconds from the start to the last layer's end, without the room's echo. */
@@ -190,6 +194,13 @@ export interface Desk {
   hiss: AudioBuffer;
 }
 
+/** Leaves sound alone up to 0.6, then bends it so it never passes 0.95, where speakers crackle. */
+const CEILING = Float32Array.from({ length: 2049 }, (_, i) => {
+  const x = i / 1024 - 1;
+  const over = Math.max(0, Math.abs(x) - 0.6);
+  return Math.sign(x) * (Math.min(Math.abs(x), 0.6) + 0.35 * Math.tanh(over / 0.35));
+});
+
 /** The mixing desk every effect goes through: a little room echo, and a limit on loudness. */
 export function createDesk(context: BaseAudioContext): Desk {
   const input = context.createGain();
@@ -203,7 +214,10 @@ export function createDesk(context: BaseAudioContext): Desk {
   echo.gain.value = 0.18;
   input.connect(limiter);
   input.connect(room).connect(echo).connect(limiter);
-  limiter.connect(context.destination);
+  // The limiter lets the first instant of a hit through, so round off whatever is left.
+  const ceiling = context.createWaveShaper();
+  ceiling.curve = CEILING;
+  limiter.connect(ceiling).connect(context.destination);
   return { input, hiss: noiseBuffer(context, 2, () => 1) };
 }
 
@@ -215,11 +229,22 @@ export function schedule(
   when: number,
   semitones = 0,
 ) {
-  const shift = 2 ** (semitones / 12);
-  const layers: readonly Layer[] = EFFECTS[sound];
   const level = context.createGain();
-  level.gain.value = LEVELS[sound] ?? 1;
+  level.gain.value = LEVELS[sound];
   level.connect(desk.input);
+  scheduleLayers(context, level, desk.hiss, EFFECTS[sound], when, semitones);
+}
+
+/** Lines up layers on the context's clock, into any part of the desk. */
+export function scheduleLayers(
+  context: BaseAudioContext,
+  output: AudioNode,
+  hiss: AudioBuffer,
+  layers: readonly Layer[],
+  when: number,
+  semitones = 0,
+) {
+  const shift = 2 ** (semitones / 12);
   for (const layer of layers) {
     const start = when + layer.at;
     const end = start + layer.seconds;
@@ -227,11 +252,11 @@ export function schedule(
     gain.gain.setValueAtTime(SILENCE, start);
     gain.gain.exponentialRampToValueAtTime(layer.volume, start + (layer.attack ?? 0.004));
     gain.gain.exponentialRampToValueAtTime(SILENCE, end);
-    gain.connect(level);
+    gain.connect(output);
 
     if ('noise' in layer) {
       const source = context.createBufferSource();
-      source.buffer = desk.hiss;
+      source.buffer = hiss;
       const filter = context.createBiquadFilter();
       filter.type = 'bandpass';
       filter.Q.value = layer.focus ?? 0.9;

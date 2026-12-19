@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { OpenQuestionRequest } from '@quick-quiz/game';
-import { computed, onMounted, provide, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
 import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import HostTeamList from '@/components/host/HostTeamList.vue';
@@ -15,6 +15,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import FullScreenButton from '@/components/ui/FullScreenButton.vue';
 import LoadingScene from '@/components/ui/LoadingScene.vue';
 import LoadingTiles from '@/components/ui/LoadingTiles.vue';
+import MusicToggle from '@/components/ui/MusicToggle.vue';
 import PageShell from '@/components/ui/PageShell.vue';
 import SoundToggle from '@/components/ui/SoundToggle.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
@@ -35,7 +36,7 @@ import {
 import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
 import { moveApplied } from '@/lib/move.ts';
-import { play } from '@/lib/sounds.ts';
+import { play, setMusic } from '@/lib/sounds.ts';
 import { useHostSession } from '@/stores/game-session.ts';
 
 const session = useHostSession();
@@ -122,6 +123,16 @@ watch(
     else if (status === 'revealed' && before === 'closed') play('reveal');
   },
 );
+watch(
+  () => live.value && question.value?.status === 'open',
+  (thinking) => {
+    setMusic(thinking);
+  },
+  { immediate: true },
+);
+onUnmounted(() => {
+  setMusic(false);
+});
 watch(
   () => Math.ceil(msLeft.value / 1000),
   (seconds) => {
@@ -293,6 +304,7 @@ function hostAnother() {
           </ConfirmDialog>
         </div>
         <SoundToggle />
+        <MusicToggle />
         <FullScreenButton />
       </div>
     </template>
