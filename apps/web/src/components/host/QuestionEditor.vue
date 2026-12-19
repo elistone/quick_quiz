@@ -293,7 +293,7 @@ function send() {
       {{ errors.form ?? serverError }}
     </p>
 
-    <div class="flex flex-wrap gap-3">
+    <div class="action-bar">
       <BaseButton type="submit" size="lg" :disabled="pending">
         {{ pending ? 'Sending…' : 'Send question' }}
       </BaseButton>

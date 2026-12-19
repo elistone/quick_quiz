@@ -1,3 +1,5 @@
+import type { InjectionKey, Ref } from 'vue';
+
 /** The six hues shared by Multiple Choice options and Team badges. Decorative: text always says it too. */
 const HUES = ['bg-hue-1', 'bg-hue-2', 'bg-hue-3', 'bg-hue-4', 'bg-hue-5', 'bg-hue-6'] as const;
 
@@ -6,14 +8,16 @@ export function optionHue(index: number): string {
   return HUES[index % HUES.length] ?? HUES[0];
 }
 
-/** The same Team name always gets the same colour, on every screen. */
-export function teamHue(name: string): string {
-  // FNV-1a, then a final mix so similar names still land on different hues.
-  let hash = 0x811c9dc5;
-  for (const char of name) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);
-  hash = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
-  hash = (hash ^ (hash >>> 12)) >>> 0;
-  return HUES[hash % HUES.length] ?? HUES[0];
+/** Team names in the order they joined. Screens provide it, so the first six Teams never share a colour. */
+export const teamOrderKey: InjectionKey<Ref<readonly string[]>> = Symbol('team order');
+
+/** A Team's colour: by joining order, the same on every screen; from its name if the order isn't known. */
+export function teamHue(name: string, order: readonly string[] = []): string {
+  const position = order.indexOf(name);
+  if (position >= 0) return optionHue(position);
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
+  return optionHue(hash);
 }
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });

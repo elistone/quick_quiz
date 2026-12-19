@@ -38,7 +38,7 @@ const { gameCode, joinUrl, compact } = defineProps<{
       >
     </p>
     <p :class="compact ? 'text-sm' : 'text-lg'">
-      or go to <span class="font-bold break-all text-highlight">{{ joinUrl }}</span>
+      or go to <span class="font-bold break-all text-highlight select-text">{{ joinUrl }}</span>
     </p>
   </section>
 </template>

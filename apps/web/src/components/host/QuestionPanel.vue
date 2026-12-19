@@ -196,7 +196,7 @@ function signed(points: number): string {
       This question was cancelled. Nobody scored.
     </p>
 
-    <div class="flex flex-wrap gap-3">
+    <div class="action-bar">
       <BaseButton
         v-if="question.status === 'open'"
         variant="secondary"

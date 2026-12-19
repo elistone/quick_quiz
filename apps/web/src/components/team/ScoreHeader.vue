@@ -17,8 +17,9 @@ const place = computed(() => `${String(rank)}${suffixes[ordinals.select(rank)]}`
 </script>
 
 <template>
-  <header
-    class="flex items-center gap-3 rounded-2xl bg-stage p-2 pr-4 text-stage-fg"
+  <div
+    role="group"
+    class="flex items-center gap-3 min-w-0 flex-1 bg-stage text-stage-fg"
     aria-label="Your team"
     data-testid="score-header"
   >
@@ -39,5 +40,5 @@ const place = computed(() => `${String(rank)}${suffixes[ordinals.select(rank)]}`
         >{{ score }}</span
       >
     </span>
-  </header>
+  </div>
 </template>

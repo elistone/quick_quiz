@@ -14,37 +14,30 @@ const tiles = [
 </script>
 
 <template>
-  <PageShell width="wide">
-    <div class="my-auto grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div
-        class="mx-auto grid grid-cols-4 gap-3 sm:gap-5 lg:order-last lg:grid-cols-2"
-        aria-hidden="true"
-      >
+  <PageShell bare>
+    <div class="flex flex-1 flex-col justify-center gap-10">
+      <div class="mx-auto grid grid-cols-2 gap-4" aria-hidden="true">
         <span v-for="(tile, index) in tiles" :key="tile.letter" :class="tile.tilt" class="block">
           <span
-            class="flex size-18 animate-pop items-center justify-center rounded-2xl text-4xl font-black text-on-hue shadow-[inset_0_-0.4rem_0_rgb(10_10_50/0.25)] sm:size-28 sm:rounded-3xl sm:text-6xl lg:size-48 lg:text-8xl"
+            class="flex size-[min(8rem,16dvh)] animate-pop items-center justify-center rounded-3xl text-6xl font-black text-on-hue shadow-[inset_0_-0.4rem_0_rgb(10_10_50/0.25)]"
             :class="optionHue(index)"
             :style="{ animationDelay: `${String(index * 90)}ms` }"
             >{{ tile.letter }}</span
           >
         </span>
       </div>
-      <div class="mx-auto flex w-full max-w-md flex-col gap-8 lg:max-w-none">
-        <div class="flex flex-col gap-4 text-center lg:text-left">
-          <h1 class="text-6xl leading-[0.9] font-black tracking-tighter lg:text-8xl">Quick Quiz</h1>
-          <p class="text-xl text-fg-muted lg:text-2xl">
-            Run a live quiz. Teams join from their phones with a Game Code.
-          </p>
-        </div>
-        <div class="flex flex-col gap-3 lg:max-w-md">
-          <BaseButton as-child size="xl" block>
-            <RouterLink to="/join">Join a game</RouterLink>
-          </BaseButton>
-          <BaseButton as-child variant="secondary" size="lg" block>
-            <RouterLink to="/host">Host a game</RouterLink>
-          </BaseButton>
-        </div>
+      <div class="flex flex-col gap-3 text-center">
+        <h1 class="text-6xl leading-[0.9] font-black tracking-tighter">Quick Quiz</h1>
+        <p class="text-lg">Grab your team. Grab your phones.</p>
       </div>
+    </div>
+    <div class="flex flex-col gap-3">
+      <BaseButton as-child variant="highlight" size="xl" block>
+        <RouterLink to="/join">Join a game</RouterLink>
+      </BaseButton>
+      <BaseButton as-child size="lg" variant="stage" block>
+        <RouterLink to="/host">Host a game</RouterLink>
+      </BaseButton>
     </div>
   </PageShell>
 </template>

@@ -36,7 +36,7 @@ const yourAnswer = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3" :aria-label="`Question ${String(question.number)}`">
+  <section class="flex flex-1 flex-col gap-3" :aria-label="`Question ${String(question.number)}`">
     <p
       v-if="question.evilMode"
       class="rounded-2xl bg-wrong px-4 py-2 text-center font-bold text-on-hue"

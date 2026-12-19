@@ -31,7 +31,7 @@ function send() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
+  <div class="mt-auto flex flex-col gap-3">
     <output
       class="flex min-h-18 items-center justify-end rounded-2xl border-2 border-border-strong bg-surface px-5 text-4xl font-black tabular-nums break-all"
       aria-live="polite"

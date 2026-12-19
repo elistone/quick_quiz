@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { LogOut } from '@lucide/vue';
+import { computed, onMounted, provide, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
 import WinnersPodium from '@/components/game/WinnersPodium.vue';
@@ -12,7 +13,10 @@ import TeamRevealCard from '@/components/team/TeamRevealCard.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PageShell from '@/components/ui/PageShell.vue';
+import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
+import { buzz } from '@/lib/haptics.ts';
+import { teamOrderKey } from '@/lib/hues.ts';
 import { errorMessage } from '@/lib/error-messages.ts';
 import { useTeamSession } from '@/stores/game-session.ts';
 
@@ -29,6 +33,27 @@ const inPlay = computed(
 const msLeft = useCountdown(
   () => (question.value?.status === 'open' ? question.value.closesAt : undefined),
   () => session.serverClockOffset,
+);
+
+useWakeLock();
+provide(
+  teamOrderKey,
+  computed(() => session.lobby?.teams.map((team) => team.name) ?? []),
+);
+
+const title = computed(() => {
+  if (resuming.value) return 'Rejoining…';
+  if (session.removed) return 'You’re out of the game';
+  if (session.ended) return 'Game over';
+  if (session.lobby && state.value) return undefined; // The app bar shows the Team instead.
+  return error.value ? 'Couldn’t rejoin' : 'Quick Quiz';
+});
+
+watch(
+  () => question.value?.reveal,
+  (reveal, before) => {
+    if (reveal && !before && reveal.outcome !== 'no-answer') buzz(reveal.outcome);
+  },
 );
 
 const answering = ref(false);
@@ -54,6 +79,7 @@ onMounted(async () => {
 
 async function answer(value: string) {
   answering.value = true;
+  buzz('tap');
   answerError.value = undefined;
   const res = await session.answer(value);
   answering.value = false;
@@ -67,13 +93,33 @@ async function leave() {
 </script>
 
 <template>
-  <PageShell>
+  <PageShell :title="title">
+    <template v-if="session.lobby && state && !title" #bar>
+      <ScoreHeader :name="state.you.name" :score="state.you.score" :rank="state.you.rank" />
+      <ConfirmDialog
+        title="Leave this game?"
+        description="Your team keeps its name and score. To come back, join from this phone with the same team name."
+        confirm-label="Leave game"
+        cancel-label="Keep playing"
+        @confirm="leave"
+      >
+        <template #trigger>
+          <button
+            type="button"
+            aria-label="Leave game"
+            title="Leave game"
+            class="flex size-11 shrink-0 items-center justify-center rounded-xl text-stage-fg focus-visible:outline-highlight active:scale-95"
+          >
+            <LogOut class="size-6" aria-hidden="true" />
+          </button>
+        </template>
+      </ConfirmDialog>
+    </template>
     <ConnectionBanner :connection="session.connection" />
 
     <p v-if="resuming" role="status" class="text-fg-muted">Rejoining your game…</p>
 
     <template v-else-if="session.removed">
-      <h1 class="text-4xl font-black tracking-tight">You’re out of the game</h1>
       <p role="status" class="text-lg text-fg-muted">
         The Host removed your team. You can join again with the Game Code.
       </p>
@@ -83,7 +129,6 @@ async function leave() {
     </template>
 
     <template v-else-if="session.ended">
-      <h1 class="text-4xl font-black tracking-tight">Game over</h1>
       <WinnersPodium v-if="state?.leaderboard" :entries="state.leaderboard" />
       <LeaderboardTable
         v-if="state?.leaderboard"
@@ -99,8 +144,6 @@ async function leave() {
 
     <template v-else-if="session.lobby && state">
       <h1 class="sr-only">Playing as {{ state.you.name }}</h1>
-      <ScoreHeader :name="state.you.name" :score="state.you.score" :rank="state.you.rank" />
-
       <LeaderboardTable
         v-if="state.leaderboard"
         :entries="state.leaderboard"
@@ -135,21 +178,9 @@ async function leave() {
 
       <HowToPlay v-if="!question" />
       <TeamList v-if="!question" :teams="session.lobby.teams" :highlight-team-id="session.teamId" />
-      <ConfirmDialog
-        title="Leave this game?"
-        description="Your team keeps its name and score. To come back, join from this phone with the same team name."
-        confirm-label="Leave game"
-        cancel-label="Keep playing"
-        @confirm="leave"
-      >
-        <template #trigger>
-          <BaseButton variant="ghost">Leave game</BaseButton>
-        </template>
-      </ConfirmDialog>
     </template>
 
     <template v-else-if="error">
-      <h1 class="text-4xl font-black tracking-tight">Couldn't rejoin</h1>
       <p role="alert" class="font-medium text-danger">{{ error }}</p>
       <BaseButton as-child size="lg" block>
         <RouterLink to="/join">Join a game</RouterLink>
