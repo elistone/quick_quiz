@@ -5,7 +5,7 @@
   "description": "A self-hosted live quiz: a Host runs a Game, Teams join from their phones with a Game Code.",
   "license": "GPL-3.0-only",
   "type": "module",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=26.15.0 <27"
   },
@@ -25,10 +25,10 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "eslint": "10.16.0",
-    "eslint-config-prettier": "10.1.9",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
     "eslint-plugin-vue": "10.13.0",
     "globals": "17.15.0",
     "prettier": "3.10.2",

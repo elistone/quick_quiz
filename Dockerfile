@@ -5,7 +5,7 @@
 ARG NODE_IMAGE=node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 FROM ${NODE_IMAGE} AS base
-RUN npm install --global --ignore-scripts pnpm@12.25.1
+RUN npm install --global --ignore-scripts pnpm@12.29.0
 WORKDIR /app
 # Every workspace manifest, so the frozen lockfile matches exactly.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
