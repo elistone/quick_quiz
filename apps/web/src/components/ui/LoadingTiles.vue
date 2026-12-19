@@ -13,7 +13,7 @@ const { small } = defineProps<{
     <span
       v-for="(letter, index) in small ? ['', '', ''] : ['A', 'B', 'C', 'D']"
       :key="index"
-      class="animate-wave flex items-center justify-center font-black"
+      class="animate-wave flex items-center justify-center font-display font-black"
       :class="
         small
           ? 'size-2.5 rounded-sm bg-current'

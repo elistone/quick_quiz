@@ -34,7 +34,7 @@ const ticking = computed(() => nearlyOut.value && msLeft > 0);
       />
     </div>
     <span
-      class="flex h-20 min-w-24 shrink-0 items-center justify-center rounded-2xl px-3 text-5xl font-black tabular-nums"
+      class="flex h-20 min-w-28 shrink-0 items-center justify-center rounded-2xl px-3 text-5xl font-display font-black tabular-nums"
       :class="[
         nearlyOut ? 'bg-danger text-danger-fg' : 'bg-highlight text-on-highlight',
         ticking ? 'animate-tick' : '',

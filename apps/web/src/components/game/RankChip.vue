@@ -20,7 +20,7 @@ const tone = computed(() =>
 
 <template>
   <span
-    class="inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-base font-black tabular-nums"
+    class="inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-base font-display font-black tabular-nums"
     :class="tone"
     >{{ rank }}</span
   >

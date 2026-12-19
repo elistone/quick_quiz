@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Volume2, VolumeX } from '@lucide/vue';
-import { muted } from '@/lib/sounds.ts';
+import { muted, play } from '@/lib/sounds.ts';
+
+function toggle() {
+  muted.value = !muted.value;
+  play('join'); // Silent if that muted it.
+}
 </script>
 
 <template>
@@ -10,7 +15,7 @@ import { muted } from '@/lib/sounds.ts';
     aria-label="Sound"
     :aria-pressed="!muted"
     :title="muted ? 'Sound is off' : 'Sound is on'"
-    @click="muted = !muted"
+    @click="toggle"
   >
     <component :is="muted ? VolumeX : Volume2" class="size-6" aria-hidden="true" />
   </button>

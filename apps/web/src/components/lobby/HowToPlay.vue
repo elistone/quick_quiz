@@ -32,7 +32,7 @@ const steps = [
           <component :is="step.icon" class="size-7" aria-hidden="true" />
         </span>
         <span>
-          <span class="block text-lg font-extrabold">{{ step.title }}</span>
+          <span class="block text-lg font-display font-extrabold">{{ step.title }}</span>
           <span class="block leading-snug text-fg-muted">{{ step.text }}</span>
         </span>
       </li>

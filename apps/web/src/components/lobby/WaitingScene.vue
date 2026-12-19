@@ -18,7 +18,7 @@ const { name, message, heading, note } = defineProps<{
       <TeamBadge :name="name" size="xl" class="animate-pop" data-part="badge" />
     </div>
     <div class="flex flex-col gap-1">
-      <p v-if="heading" class="text-5xl font-black tracking-tight">{{ heading }}</p>
+      <p v-if="heading" class="text-5xl font-display font-black">{{ heading }}</p>
       <p v-if="note" class="text-lg">{{ note }}</p>
       <p class="text-xl font-bold text-fg-muted" role="status">{{ message }}</p>
     </div>

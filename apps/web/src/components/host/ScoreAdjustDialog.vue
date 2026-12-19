@@ -60,7 +60,7 @@ function apply() {
     <DialogPortal>
       <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
-        <DialogTitle class="text-2xl font-extrabold tracking-tight"
+        <DialogTitle class="text-2xl font-display font-extrabold"
           >Adjust {{ teamName }}’s score</DialogTitle
         >
         <DialogDescription class="text-fg-muted">

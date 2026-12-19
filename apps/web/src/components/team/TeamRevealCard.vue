@@ -55,9 +55,9 @@ const fastest = computed(() => {
         stroke-width="3.5"
         aria-hidden="true"
       />
-      <p class="text-4xl font-black tracking-tight" role="status">
+      <p class="text-4xl font-display font-black" role="status">
         {{ outcome.label }}
-        <span class="block text-2xl font-extrabold">{{ points }}</span>
+        <span class="block text-2xl font-display font-extrabold">{{ points }}</span>
       </p>
     </div>
 
@@ -67,7 +67,7 @@ const fastest = computed(() => {
     >
       <p class="text-sm font-semibold text-fg-muted">The answer was</p>
       <p
-        class="flex flex-wrap items-baseline justify-center gap-x-3 text-4xl font-black break-words"
+        class="flex flex-wrap items-baseline justify-center gap-x-3 text-4xl font-display font-black break-words"
       >
         <span>{{ reveal.answerText }}</span>
         <span
@@ -88,7 +88,7 @@ const fastest = computed(() => {
     <p
       v-if="fastest"
       style="animation-delay: 450ms"
-      class="flex animate-pop items-center justify-center gap-2 self-center rounded-full bg-highlight px-5 py-2 text-lg font-extrabold text-on-highlight"
+      class="flex animate-pop items-center justify-center gap-2 self-center rounded-full bg-highlight px-5 py-2 text-lg font-display font-extrabold text-on-highlight"
     >
       <Zap class="size-5 fill-current" aria-hidden="true" />Fastest: {{ fastest }}
     </p>

@@ -18,7 +18,7 @@ const initials = computed(() => teamInitials(name));
 <template>
   <!-- Decorative: the Team's name is always beside it. -->
   <span
-    class="inline-flex shrink-0 items-center justify-center font-extrabold text-on-hue select-none"
+    class="inline-flex shrink-0 items-center justify-center font-display font-extrabold text-on-hue select-none"
     :class="[hue, sizes[size]]"
     aria-hidden="true"
     >{{ initials }}</span

@@ -41,20 +41,20 @@ watch(
     }}</span>
     <span class="text-right">
       <span class="block text-xs font-semibold">Place</span>
-      <span class="text-xl font-black">{{ place }}</span>
+      <span class="text-xl font-display font-black">{{ place }}</span>
     </span>
     <span class="relative text-right">
       <span class="block text-xs font-semibold">Score</span>
       <span
         :key="score"
-        class="block animate-pop text-xl font-black text-highlight tabular-nums"
+        class="block animate-pop text-xl font-display font-black text-highlight tabular-nums"
         data-testid="score"
         >{{ shownScore }}</span
       >
       <span
         v-if="gain !== 0"
         :key="score"
-        class="pointer-events-none absolute top-full right-0 animate-gain rounded-full bg-highlight px-3 py-1 text-xl font-black text-on-highlight motion-reduce:hidden"
+        class="pointer-events-none absolute top-full right-0 animate-gain rounded-full bg-highlight px-3 py-1 text-xl font-display font-black text-on-highlight motion-reduce:hidden"
         aria-hidden="true"
         @animationend="gain = 0"
         >{{ gain > 0 ? `+${String(gain)}` : `−${String(-gain)}` }}</span

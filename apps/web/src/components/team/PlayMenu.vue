@@ -13,7 +13,7 @@ import {
   SwitchThumb,
 } from 'reka-ui';
 import { computed } from 'vue';
-import { muted } from '@/lib/sounds.ts';
+import { muted, play } from '@/lib/sounds.ts';
 import BaseButton from '../ui/BaseButton.vue';
 
 const emit = defineEmits<{ leave: [] }>();
@@ -22,6 +22,7 @@ const soundOn = computed({
   get: () => !muted.value,
   set: (on) => {
     muted.value = !on;
+    play('join'); // Silent if that muted it.
   },
 });
 </script>
@@ -37,7 +38,7 @@ const soundOn = computed({
     <DialogPortal>
       <DialogOverlay class="scrim" />
       <DialogContent class="sheet">
-        <DialogTitle class="text-2xl font-extrabold tracking-tight">Menu</DialogTitle>
+        <DialogTitle class="text-2xl font-display font-extrabold">Menu</DialogTitle>
         <label class="flex min-h-14 items-center gap-3 text-lg font-bold">
           <component :is="muted ? VolumeX : Volume2" class="size-6" aria-hidden="true" />
           <span class="flex-1">Sound</span>

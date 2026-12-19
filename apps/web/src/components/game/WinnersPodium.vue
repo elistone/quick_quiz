@@ -51,7 +51,9 @@ const places = computed(() => {
         class="flex w-full flex-col items-center rounded-t-2xl pt-2 text-on-highlight"
         :class="[height, fill]"
       >
-        <span class="text-3xl leading-none font-black tabular-nums">{{ entry.score }}</span>
+        <span class="text-3xl leading-none font-display font-black tabular-nums">{{
+          entry.score
+        }}</span>
       </div>
     </div>
   </div>

@@ -132,7 +132,7 @@ function submit() {
       class="flex flex-1 flex-col justify-center gap-5 text-center"
       :class="arrival"
     >
-      <label :for="`${id}-code`" class="text-3xl font-black tracking-tight">Game Code</label>
+      <label :for="`${id}-code`" class="text-3xl font-display font-black">Game Code</label>
       <div class="relative mx-auto" :class="error ? 'animate-shake' : ''">
         <!-- The real field, over the tiles. inputmode=none: our keypad, not the phone's keyboard. -->
         <input
@@ -156,7 +156,7 @@ function submit() {
           <span
             v-for="(letter, index) in slots"
             :key="`${String(index)}${letter}`"
-            class="flex size-18 items-center justify-center rounded-2xl text-5xl font-black"
+            class="flex size-18 items-center justify-center rounded-2xl text-5xl font-display font-black"
             :class="
               letter
                 ? [optionHue(index), 'chunky animate-pop text-on-hue']
@@ -185,11 +185,11 @@ function submit() {
       <span
         :key="preview"
         data-part="badge"
-        class="chunky flex size-28 animate-pop items-center justify-center rounded-4xl bg-highlight text-5xl font-black text-on-highlight"
+        class="chunky flex size-28 animate-pop items-center justify-center rounded-4xl bg-highlight text-5xl font-display font-black text-on-highlight"
         aria-hidden="true"
         >{{ preview }}</span
       >
-      <label :for="`${id}-name`" class="text-3xl font-black tracking-tight">Team name</label>
+      <label :for="`${id}-name`" class="text-3xl font-display font-black">Team name</label>
       <input
         :id="`${id}-name`"
         ref="nameInput"
@@ -199,7 +199,7 @@ function submit() {
         :maxlength="TEAM_NAME_MAX_LENGTH * 4"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${id}-name-error` : undefined"
-        class="w-full rounded-2xl border-b-4 bg-surface px-4 py-4 text-center text-2xl font-extrabold text-fg"
+        class="w-full rounded-2xl border-b-4 bg-surface px-4 py-4 text-center text-2xl font-display font-extrabold text-fg"
         :class="error ? 'animate-shake border-danger' : 'border-highlight'"
         @input="error = undefined"
       />

@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka';
 import '@fontsource-variable/inter';
 import '../src/styles/main.css';
 import type { Preview } from '@storybook/vue3-vite';
