@@ -59,7 +59,7 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 - **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.
 
 - **Moving between screens** is animated, but a Question to answer always appears at once and can be tapped straight away, because speed counts. Nothing moves when the device asks for reduced motion.
-- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal, the Leaderboard and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off.
+- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal, the Leaderboard and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off. Thinking music plays on the Host Screen while a Question is Open, and the Host can turn it off on its own.
 
 ## Scoring at the reveal
 
