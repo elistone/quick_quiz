@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { OpenQuestionRequest } from '@quick-quiz/game';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, provide, ref, watch } from 'vue';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
 import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import HostTeamList from '@/components/host/HostTeamList.vue';
@@ -11,14 +11,22 @@ import GameCodeDisplay from '@/components/lobby/GameCodeDisplay.vue';
 import ConfettiBurst from '@/components/team/ConfettiBurst.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import FullScreenButton from '@/components/ui/FullScreenButton.vue';
 import PageShell from '@/components/ui/PageShell.vue';
+import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useCountdown } from '@/composables/use-countdown.ts';
+import { teamOrderKey } from '@/lib/hues.ts';
 import { errorMessage, type ClientErrorCode } from '@/lib/error-messages.ts';
 import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
 import { useHostSession } from '@/stores/game-session.ts';
 
 const session = useHostSession();
+useWakeLock();
+provide(
+  teamOrderKey,
+  computed(() => session.lobby?.teams.map((team) => team.name) ?? []),
+);
 const busy = ref(false);
 const error = ref<string>();
 const resuming = ref(session.hasSavedSession);
@@ -50,6 +58,9 @@ const msLeft = useCountdown(
 );
 
 const heading = computed(() => {
+  if (resuming.value) return 'Reconnecting…';
+  if (!session.lobby) return 'Host a game';
+  if (!live.value) return 'Game over';
   if (state.value?.leaderboardShown) return 'Leaderboard';
   if (!question.value) return 'Lobby';
   if (showEditor.value) return 'Next question';
@@ -137,15 +148,10 @@ function hostAnother() {
 </script>
 
 <template>
-  <PageShell width="wide">
-    <ConnectionBanner :connection="session.connection" />
-
-    <p v-if="resuming" role="status" class="text-fg-muted">Reconnecting to your game…</p>
-
-    <template v-else-if="session.lobby && live && state">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-4xl font-black tracking-tight">{{ heading }}</h1>
-        <div class="flex flex-wrap gap-3">
+  <PageShell width="wide" :title="heading" :back="!session.lobby">
+    <template #bar>
+      <div class="ml-auto flex items-center gap-2 py-2">
+        <div v-if="session.lobby && live && state" class="flex flex-wrap justify-end gap-2">
           <BaseButton
             variant="secondary"
             :disabled="busy || question?.status === 'open'"
@@ -165,52 +171,46 @@ function hostAnother() {
             </template>
           </ConfirmDialog>
         </div>
+        <FullScreenButton />
       </div>
+    </template>
+    <ConnectionBanner :connection="session.connection" />
 
+    <p v-if="resuming" role="status" class="text-fg-muted">Reconnecting to your game…</p>
+
+    <template v-else-if="session.lobby && live && state">
       <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
 
-      <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div class="flex flex-col gap-6">
-          <LeaderboardTable v-if="state.leaderboardShown" heading-hidden :entries="state.teams" />
-          <template v-else>
-            <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
-            <QuestionEditor
-              v-if="showEditor && draft"
-              :key="draftKey"
-              :draft="draft"
-              :pending="busy"
-              :server-error="sendError"
-              @change="(d) => saveDraft(gameCode, d)"
-              @send="send"
-              @discard="startOver"
-            />
-            <QuestionPanel
-              v-else-if="question"
-              :question="question"
-              :teams="state.teams"
-              :ms-left="msLeft"
-              :pending="busy"
-              @close="closeQuestion"
-              @reveal="revealQuestion"
-              @cancel="cancelQuestion"
-              @next="editing = true"
-            />
-          </template>
-        </div>
-        <aside class="flex flex-col gap-6">
-          <GameCodeDisplay v-if="question" compact :game-code="gameCode" :join-url="joinUrl" />
-          <HostTeamList
-            :teams="state.teams"
-            :answered-team-ids="inPlay ? question?.answeredTeamIds : undefined"
-            @adjust="adjust"
-            @remove="removeTeam"
+      <div class="flex flex-col gap-6">
+        <LeaderboardTable v-if="state.leaderboardShown" heading-hidden :entries="state.teams" />
+        <template v-else>
+          <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
+          <QuestionEditor
+            v-if="showEditor && draft"
+            :key="draftKey"
+            :draft="draft"
+            :pending="busy"
+            :server-error="sendError"
+            @change="(d) => saveDraft(gameCode, d)"
+            @send="send"
+            @discard="startOver"
           />
-        </aside>
+          <QuestionPanel
+            v-else-if="question"
+            :question="question"
+            :teams="state.teams"
+            :ms-left="msLeft"
+            :pending="busy"
+            @close="closeQuestion"
+            @reveal="revealQuestion"
+            @cancel="cancelQuestion"
+            @next="editing = true"
+          />
+        </template>
       </div>
     </template>
 
     <template v-else-if="session.lobby">
-      <h1 class="text-4xl font-black tracking-tight">Game over</h1>
       <ConfettiBurst v-if="state && state.teams.length > 0" />
       <WinnersPodium v-if="state" :entries="state.teams" />
       <LeaderboardTable v-if="state" heading="Final leaderboard" :entries="state.teams" />
@@ -221,13 +221,12 @@ function hostAnother() {
     </template>
 
     <template v-else>
-      <h1 class="text-4xl font-black tracking-tight">Host a game</h1>
-      <p class="max-w-prose text-lg text-fg-muted">
+      <p class="mt-auto max-w-prose self-center text-center text-2xl font-bold">
         Create a game, put this screen where everyone can see it, and teams join from their phones
         with the Game Code.
       </p>
-      <div>
-        <BaseButton size="lg" :disabled="busy" @click="create">
+      <div class="mb-auto self-center">
+        <BaseButton size="xl" :disabled="busy" @click="create">
           {{ busy ? 'Creating…' : 'Create a game' }}
         </BaseButton>
       </div>
@@ -237,5 +236,15 @@ function hostAnother() {
     <p v-if="error && session.lobby && !live" role="alert" class="font-medium text-danger">
       {{ error }}
     </p>
+
+    <template v-if="session.lobby && live && state" #aside>
+      <GameCodeDisplay v-if="question" compact :game-code="gameCode" :join-url="joinUrl" />
+      <HostTeamList
+        :teams="state.teams"
+        :answered-team-ids="inPlay ? question?.answeredTeamIds : undefined"
+        @adjust="adjust"
+        @remove="removeTeam"
+      />
+    </template>
   </PageShell>
 </template>

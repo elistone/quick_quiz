@@ -5,8 +5,7 @@ import PageShell from '@/components/ui/PageShell.vue';
 </script>
 
 <template>
-  <PageShell>
-    <h1 class="text-3xl font-extrabold tracking-tight">Page not found</h1>
+  <PageShell title="Page not found">
     <BaseButton as-child variant="secondary">
       <RouterLink to="/">Back to start</RouterLink>
     </BaseButton>

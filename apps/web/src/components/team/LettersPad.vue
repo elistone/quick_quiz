@@ -25,7 +25,7 @@ const isChosen = (key: string) => chosen != null && key.includes(chosen);
 </script>
 
 <template>
-  <div class="grid grid-cols-4 gap-2" role="group" aria-label="Answer pad">
+  <div class="mt-auto grid grid-cols-4 gap-2" role="group" aria-label="Answer pad">
     <template v-for="row in rows" :key="row.join('')">
       <BaseButton
         v-for="key in row"

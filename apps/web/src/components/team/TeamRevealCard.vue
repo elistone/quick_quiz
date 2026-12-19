@@ -40,7 +40,7 @@ const fastest = computed(() => {
 
 <template>
   <section
-    class="flex flex-col gap-5 rounded-3xl p-6 text-center"
+    class="flex flex-1 flex-col justify-center gap-6 rounded-3xl p-6 text-center"
     :class="outcome.tone"
     :aria-label="`Question ${String(question.number)}: the answer`"
     data-testid="reveal"

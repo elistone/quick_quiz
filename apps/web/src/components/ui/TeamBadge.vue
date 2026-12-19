@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { teamHue, teamInitials } from '@/lib/hues.ts';
+import { computed, inject } from 'vue';
+import { teamHue, teamInitials, teamOrderKey } from '@/lib/hues.ts';
 
 const { name, size = 'md' } = defineProps<{ name: string; size?: 'md' | 'lg' }>();
 
-const hue = computed(() => teamHue(name));
+const order = inject(teamOrderKey, undefined);
+const hue = computed(() => teamHue(name, order?.value));
 const initials = computed(() => teamInitials(name));
 </script>
 

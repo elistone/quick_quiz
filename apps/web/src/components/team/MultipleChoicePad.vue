@@ -16,7 +16,7 @@ const emit = defineEmits<{ answer: [letter: string] }>();
 </script>
 
 <template>
-  <div class="flex flex-col gap-3" role="group" aria-label="Answer pad">
+  <div class="flex flex-1 flex-col gap-3" role="group" aria-label="Answer pad">
     <BaseButton
       v-for="(option, index) in options"
       :key="index"
@@ -25,7 +25,7 @@ const emit = defineEmits<{ answer: [letter: string] }>();
       variant="tile"
       :disabled="disabled"
       :aria-pressed="chosen === OPTION_LETTERS[index]"
-      class="justify-start py-2 text-left"
+      class="max-h-36 flex-1 justify-start py-2 text-left"
       :class="[
         optionHue(index),
         chosen === OPTION_LETTERS[index]

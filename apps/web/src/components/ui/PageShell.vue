@@ -1,33 +1,75 @@
 <script setup lang="ts">
+import { ChevronLeft } from '@lucide/vue';
 import { RouterLink } from 'vue-router';
-import BrandMark from './BrandMark.vue';
 
-const { width = 'narrow' } = defineProps<{
+const {
+  width = 'narrow',
+  title,
+  back,
+  bare,
+} = defineProps<{
   /** `narrow` for phone-first Team screens, `wide` for the Host Screen. */
   width?: 'narrow' | 'wide';
+  /** The screen's name, shown in the app bar as its heading. */
+  title?: string | undefined;
+  /** Show a Back button to the start screen. Leave it out during a Game, so nobody quits by accident. */
+  back?: boolean;
+  /** No app bar, on the stage colour: the start screen. */
+  bare?: boolean;
 }>();
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col">
-    <header class="bg-stage text-stage-fg">
+  <!-- An app screen: the bar and any side pane stay put, only the content scrolls. -->
+  <div
+    class="flex h-dvh flex-col overflow-hidden"
+    :class="bare ? 'bg-stage text-stage-fg' : 'bg-bg text-fg'"
+  >
+    <header v-if="!bare" class="shrink-0 bg-stage pt-[env(safe-area-inset-top)] text-stage-fg">
       <div
-        class="mx-auto flex h-14 items-center px-4"
-        :class="width === 'wide' ? 'max-w-7xl' : 'max-w-md'"
+        class="flex min-h-16 items-center gap-3 px-3"
+        :class="width === 'wide' ? 'lg:px-6' : 'mx-auto max-w-md'"
       >
         <RouterLink
+          v-if="back"
           to="/"
-          class="flex items-center gap-2.5 text-lg font-black tracking-tight focus-visible:outline-highlight"
+          aria-label="Back"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-highlight active:scale-95"
         >
-          <BrandMark class="size-8" />Quick Quiz
+          <ChevronLeft class="size-7" aria-hidden="true" />
         </RouterLink>
+        <h1 v-if="title" class="min-w-0 truncate px-1 text-2xl font-black tracking-tight">
+          {{ title }}
+        </h1>
+        <slot name="bar" />
       </div>
     </header>
-    <main
-      class="mx-auto flex w-full flex-1 flex-col gap-5 px-4 py-5"
-      :class="width === 'wide' ? 'max-w-7xl lg:py-8' : 'max-w-md'"
+    <div
+      class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:overflow-hidden"
     >
-      <slot />
-    </main>
+      <!-- Focusable, so a keyboard can scroll it. -->
+      <main
+        tabindex="0"
+        class="relative flex min-h-full min-w-0 flex-col outline-none lg:min-h-0 lg:flex-1 lg:scroll-pb-28 lg:overflow-y-auto"
+      >
+        <div
+          class="mx-auto flex w-full flex-1 flex-col gap-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          :class="[
+            width === 'wide' ? 'max-w-6xl lg:px-6 lg:pt-6' : 'max-w-md',
+            bare ? 'pt-[max(1rem,env(safe-area-inset-top))]' : '',
+          ]"
+        >
+          <slot />
+        </div>
+      </main>
+      <aside
+        v-if="$slots.aside"
+        tabindex="0"
+        aria-label="Teams and Game Code"
+        class="relative flex flex-col gap-5 border-border p-4 outline-none lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l-2"
+      >
+        <slot name="aside" />
+      </aside>
+    </div>
   </div>
 </template>

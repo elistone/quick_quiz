@@ -55,7 +55,11 @@ function riseDelay(index: number): string {
           :key="entry.id"
           :aria-current="entry.id === highlightTeamId ? 'true' : undefined"
           class="animate-rise"
-          :class="entry.id === highlightTeamId ? 'bg-accent text-accent-fg' : 'bg-surface'"
+          :class="
+            entry.id === highlightTeamId
+              ? 'bg-accent text-accent-fg [&>td:not(:last-child)]:shadow-[1px_0_0_var(--qq-accent)]'
+              : 'bg-surface'
+          "
           :style="{ animationDelay: riseDelay(index) }"
         >
           <td class="rounded-l-2xl py-2.5 pl-3"><RankChip :rank="entry.rank" /></td>

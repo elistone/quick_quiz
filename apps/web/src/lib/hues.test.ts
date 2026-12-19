@@ -13,14 +13,9 @@ describe('hues', () => {
 });
 
 describe('Team colours', () => {
-  it('spread evenly over many names', () => {
-    const counts = new Map<string, number>();
-    for (let i = 0; i < 600; i++) {
-      const hue = teamHue(`Team ${String(i)}`);
-      counts.set(hue, (counts.get(hue) ?? 0) + 1);
-    }
-    expect(counts.size).toBe(6);
-    for (const count of counts.values()) expect(count).toBeGreaterThan(60);
+  it('differ for the first six Teams to join', () => {
+    const order = ['Ants', 'Bees', 'Cats', 'Dogs', 'Elks', 'Foxes'];
+    expect(new Set(order.map((name) => teamHue(name, order))).size).toBe(6);
   });
 });
 
