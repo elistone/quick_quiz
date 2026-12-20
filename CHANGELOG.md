@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-alpha.4](https://github.com/elistone/quick_quiz/compare/v1.0.0-alpha.3...v1.0.0-alpha.4) (2026-12-20)
+
+
+### Features
+
+* turn the Host Screen into a control panel ([07eab6e](https://github.com/elistone/quick_quiz/commit/07eab6ea791ef2ba191b247f26b0718d85bc7b7c))
+
 ## [1.0.0-alpha.3](https://github.com/elistone/quick_quiz/compare/v1.0.0-alpha.2...v1.0.0-alpha.3) (2026-12-19)
 
 
