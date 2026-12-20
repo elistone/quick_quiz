@@ -142,7 +142,7 @@ describe('asking a Question', () => {
 });
 
 describe('answering', () => {
-  it('shows the Host who has answered and each Team only its own answer', async () => {
+  it('shows the Host every answer and each Team only its own', async () => {
     const { host, ants, bees } = await gameWithTeams();
     await open(host, ants);
 
@@ -157,7 +157,9 @@ describe('answering', () => {
 
     const hostView = await hostState;
     expect(hostView.question?.answeredTeamIds).toEqual([bees.teamId]);
-    expect(JSON.stringify(hostView)).not.toContain('"S"');
+    expect(hostView.question?.answers).toEqual([
+      { teamId: bees.teamId, answer: 'S', correct: false },
+    ]);
     expect((await beesState).question?.yourAnswer).toBe('S');
     const antsView = await antsState;
     expect(antsView.question?.yourAnswer).toBeNull();

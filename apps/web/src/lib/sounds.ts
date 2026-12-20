@@ -2,32 +2,10 @@
  * Plays the sound effects and the thinking music, unless this device has them off.
  * Browsers only allow sound after a tap, so nothing plays before the first one.
  */
-import { ref, watch, type Ref } from 'vue';
+import { computed, watch } from 'vue';
+import { savedChoice } from './saved-choice.ts';
 import { createDesk, schedule, scheduleLayers, type Desk, type Sound } from './sound-effects.ts';
 import { BAR_SECONDS, musicBar } from './thinking-music.ts';
-
-/** An on/off choice shared by every screen and kept on this device. */
-function savedChoice(key: string, fallback: boolean): Ref<boolean> {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(key);
-  } catch {
-    // Private mode: start from the fallback.
-  }
-  const choice = ref(saved === null ? fallback : saved === 'true');
-  watch(
-    choice,
-    (value) => {
-      try {
-        localStorage.setItem(key, String(value));
-      } catch {
-        // Private mode: the choice lasts until the page closes.
-      }
-    },
-    { flush: 'sync' },
-  );
-  return choice;
-}
 
 /** Silences everything. */
 export const muted = savedChoice('quick-quiz.muted', false);
@@ -110,3 +88,12 @@ export function setMusic(wanted: boolean) {
   musicWanted = wanted;
   updateMusic();
 }
+
+/** For a Sound switch: turning it on plays a sound, so it's clear what it does. */
+export const soundOn = computed({
+  get: () => !muted.value,
+  set: (on) => {
+    muted.value = !on;
+    play('join'); // Silent if that muted it.
+  },
+});

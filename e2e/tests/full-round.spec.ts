@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y.ts';
-import { consoleErrors, hostAGame, joinAs, phone } from './support.ts';
+import { changeSettings, consoleErrors, endGame, hostAGame, joinAs, phone } from './support.ts';
 
 const score = (team: Page) => team.getByTestId('score');
 const reveal = (team: Page) => team.getByTestId('reveal');
@@ -8,7 +8,6 @@ const reveal = (team: Page) => team.getByTestId('reveal');
 async function sendQuestion(host: Page, fill: (editor: Locator) => Promise<void>) {
   const editor = host.getByRole('form', { name: 'Next question' });
   await fill(editor);
-  await editor.getByLabel('Timer (seconds)').fill('60');
   await editor.getByRole('button', { name: 'Send question' }).click();
 }
 
@@ -33,6 +32,9 @@ test('Teams answer, score and see the Leaderboard over a full round', async ({
     await expect(team.getByTestId('team-name')).toHaveText(name);
   }
   await expect(rascals.getByText('Waiting for the Host to start…')).toBeVisible();
+  await changeSettings(host, (panel) =>
+    panel.getByRole('textbox', { name: 'Timer (seconds)' }).fill('60'),
+  );
 
   // Question 1: Letters. The answer letter comes from the Answer Text.
   await sendQuestion(host, async (editor) => {
@@ -72,7 +74,7 @@ test('Teams answer, score and see the Leaderboard over a full round', async ({
   await expectAccessible(owls);
 
   // Question 2: Multiple Choice in Evil Mode.
-  await host.getByRole('button', { name: 'Next question' }).click();
+  await changeSettings(host, (panel) => panel.getByRole('switch', { name: /Evil Mode/ }).click());
   await sendQuestion(host, async (editor) => {
     await editor.getByText('Multiple choice', { exact: true }).click();
     await editor.getByLabel('Question', { exact: true }).fill('What is the capital of Norway?');
@@ -84,8 +86,7 @@ test('Teams answer, score and see the Leaderboard over a full round', async ({
     ] as const) {
       await editor.getByRole('textbox', { name: `Option ${letter}` }).fill(option);
     }
-    await editor.getByRole('radio', { name: /option B/ }).check();
-    await editor.getByRole('checkbox', { name: /Evil Mode/ }).check();
+    await editor.getByTitle('Option B is correct').click();
   });
 
   await expect(owls.getByText('😈 Evil Mode: wrong answers lose points')).toBeVisible();
@@ -117,8 +118,7 @@ test('Teams answer, score and see the Leaderboard over a full round', async ({
   await expectAccessible(owls);
 
   // Ending the Game shows the final Leaderboard everywhere.
-  await host.getByRole('button', { name: 'End game' }).click();
-  await host.getByRole('alertdialog').getByRole('button', { name: 'End game' }).click();
+  await endGame(host);
   for (const team of [rascals, owls, brains]) {
     await expect(team.getByRole('heading', { name: 'Final leaderboard' })).toBeVisible();
   }

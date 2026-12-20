@@ -192,6 +192,20 @@
   }
 }
 
+/* A panel down the right-hand side, under the app bar. Fills the screen on phones. */
+@utility drawer {
+  @apply fixed inset-0 flex flex-col overflow-y-auto overscroll-contain bg-surface text-fg shadow-2xl;
+  @apply pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)];
+  @apply sm:top-[calc(4rem+env(safe-area-inset-top))] sm:left-auto sm:w-96 sm:border-l-2 sm:border-border sm:pt-0;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: qq-drawer 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+
+    &[data-state='closed'] {
+      animation: qq-drawer-out 180ms ease-in forwards;
+    }
+  }
+}
+
 /* Dims the screen behind a sheet. */
 @utility scrim {
   @apply fixed inset-0 bg-black/60;
@@ -206,7 +220,7 @@
 
 /* Keeps a card's main buttons in reach while the rest of it scrolls. */
 @utility action-bar {
-  @apply sticky bottom-0 -mx-5 -mb-5 flex flex-wrap gap-3 rounded-b-3xl border-t-2 border-border bg-surface px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8;
+  @apply sticky bottom-0 -mx-5 -mb-5 flex flex-wrap gap-3 rounded-b-3xl border-t-2 border-border bg-surface px-5 py-4;
 }
 
 /* Shows dots instead of text, while the field itself stays visible. */
@@ -386,6 +400,18 @@
 @keyframes qq-rise {
   from {
     transform: translateY(1.5rem);
+  }
+}
+
+@keyframes qq-drawer {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes qq-drawer-out {
+  to {
+    transform: translateX(100%);
   }
 }
 

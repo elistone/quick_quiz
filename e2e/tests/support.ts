@@ -1,4 +1,4 @@
-import { devices, expect, type Browser, type Page } from '@playwright/test';
+import { devices, expect, type Browser, type Locator, type Page } from '@playwright/test';
 
 /** A Team's phone: its own browser context, so it has its own storage and rejoin token. */
 export async function phone(browser: Browser, colorScheme: 'light' | 'dark' = 'light') {
@@ -18,6 +18,24 @@ export async function joinAs(page: Page, teamName: string, gameCode?: string) {
   if (gameCode) await page.getByLabel('Game Code').fill(gameCode);
   await page.getByLabel('Team name').fill(teamName);
   await page.getByRole('button', { name: 'Join game' }).click();
+}
+
+/** Opens the Host's Settings panel, makes a change and closes it again. */
+export async function changeSettings(host: Page, change: (panel: Locator) => Promise<void>) {
+  await host.getByRole('button', { name: 'Settings', exact: true }).click();
+  const panel = host.getByRole('dialog', { name: 'Settings' });
+  await change(panel);
+  await panel.getByRole('button', { name: 'Close settings' }).click();
+  await expect(panel).toBeHidden();
+}
+
+export async function endGame(host: Page) {
+  await host.getByRole('button', { name: 'Settings', exact: true }).click();
+  await host
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'End game' })
+    .click();
+  await host.getByRole('alertdialog').getByRole('button', { name: 'End game' }).click();
 }
 
 /** Collects console errors (including Content-Security-Policy violations) from a page. */

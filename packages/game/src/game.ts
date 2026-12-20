@@ -15,6 +15,7 @@ import {
   type QuestionSettings,
   type QuestionSetup,
   type QuestionStatus,
+  type TeamAnswer,
   type TeamResult,
 } from './question.ts';
 import { isValidTeamName, normalizeTeamName, teamNameKey } from './team-name.ts';
@@ -41,8 +42,10 @@ export interface HostQuestionView {
   status: QuestionStatus;
   setup: QuestionSetup;
   closesAt: number;
-  /** Who has answered, in arrival order. Never what: the room can see this screen. */
+  /** Who has answered, in arrival order. */
   answeredTeamIds: string[];
+  /** What they answered, in arrival order, while Open or Closed. Never sent to phones. */
+  answers?: TeamAnswer[];
   /** Every Team's answer and result, once Revealed. */
   results?: readonly TeamResult[];
 }
@@ -271,6 +274,7 @@ export class Game {
           setup: question.setup,
           closesAt: question.closesAt,
           answeredTeamIds: question.answeredTeamIds(),
+          ...(this.#inPlay() && { answers: question.answersSoFar() }),
           ...(question.results && { results: question.results }),
         },
       }),

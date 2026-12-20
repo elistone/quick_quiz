@@ -41,6 +41,17 @@ export interface QuestionDraft {
   evilMode: boolean;
 }
 
+/** The part of a Draft set in the Settings panel. It carries over from one Draft to the next. */
+export type DraftSettings = Pick<
+  QuestionDraft,
+  'points' | 'fastestBonus' | 'timerSeconds' | 'evilMode'
+>;
+
+export function settingsIn(draft: QuestionDraft): DraftSettings {
+  const { points, fastestBonus, timerSeconds, evilMode } = draft;
+  return { points, fastestBonus, timerSeconds, evilMode };
+}
+
 export type DraftField =
   | 'text'
   | 'letter'
@@ -90,22 +101,29 @@ function wholeNumber(raw: string, min: number, max: number): number | undefined 
   return value >= min && value <= max ? value : undefined;
 }
 
-export function checkDraft(draft: QuestionDraft): DraftCheck {
+function readSettings(settings: DraftSettings) {
   const errors: DraftErrors = {};
-  const text = draft.text.trim();
-  if (text.length > MAX_QUESTION_TEXT_LENGTH) {
-    errors.text = `Keep the question under ${String(MAX_QUESTION_TEXT_LENGTH)} characters.`;
-  }
-
-  const points = wholeNumber(draft.points, 0, MAX_POINTS);
+  const points = wholeNumber(settings.points, 0, MAX_POINTS);
   if (points === undefined) errors.points = `Enter a whole number from 0 to ${String(MAX_POINTS)}.`;
-  const fastestBonus = wholeNumber(draft.fastestBonus, 0, MAX_POINTS);
+  const fastestBonus = wholeNumber(settings.fastestBonus, 0, MAX_POINTS);
   if (fastestBonus === undefined) {
     errors.fastestBonus = `Enter a whole number from 0 to ${String(MAX_POINTS)}.`;
   }
-  const timerSeconds = wholeNumber(draft.timerSeconds, MIN_TIMER_SECONDS, MAX_TIMER_SECONDS);
+  const timerSeconds = wholeNumber(settings.timerSeconds, MIN_TIMER_SECONDS, MAX_TIMER_SECONDS);
   if (timerSeconds === undefined) {
     errors.timerSeconds = `Enter ${String(MIN_TIMER_SECONDS)} to ${String(MAX_TIMER_SECONDS)} seconds.`;
+  }
+  return { errors, values: { points, fastestBonus, timerSeconds } };
+}
+
+export const settingsErrors = (settings: DraftSettings): DraftErrors =>
+  readSettings(settings).errors;
+
+export function checkDraft(draft: QuestionDraft): DraftCheck {
+  const { errors, values } = readSettings(draft);
+  const text = draft.text.trim();
+  if (text.length > MAX_QUESTION_TEXT_LENGTH) {
+    errors.text = `Keep the question under ${String(MAX_QUESTION_TEXT_LENGTH)} characters.`;
   }
 
   let answer: Record<string, unknown> = {};
@@ -152,9 +170,7 @@ export function checkDraft(draft: QuestionDraft): DraftCheck {
   const request = {
     answerType: draft.answerType,
     text,
-    points,
-    fastestBonus,
-    timerSeconds,
+    ...values,
     evilMode: draft.evilMode,
     ...answer,
   } as OpenQuestionRequest;

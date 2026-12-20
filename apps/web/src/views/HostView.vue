@@ -1,23 +1,27 @@
 <script setup lang="ts">
-import type { OpenQuestionRequest } from '@quick-quiz/game';
+import { EyeOff } from '@lucide/vue';
+import {
+  DEFAULT_QUESTION_SETTINGS,
+  type AnswerType,
+  type OpenQuestionRequest,
+} from '@quick-quiz/game';
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import LeaderboardTable from '@/components/game/LeaderboardTable.vue';
 import WinnersPodium from '@/components/game/WinnersPodium.vue';
 import HostTeamList from '@/components/host/HostTeamList.vue';
 import QuestionEditor from '@/components/host/QuestionEditor.vue';
 import QuestionPanel from '@/components/host/QuestionPanel.vue';
-import QuizPanel from '@/components/host/QuizPanel.vue';
+import QuizPicker from '@/components/host/QuizPicker.vue';
+import SettingsPanel from '@/components/host/SettingsPanel.vue';
 import ConnectionBanner from '@/components/lobby/ConnectionBanner.vue';
 import GameCodeDisplay from '@/components/lobby/GameCodeDisplay.vue';
 import ConfettiBurst from '@/components/team/ConfettiBurst.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import FullScreenButton from '@/components/ui/FullScreenButton.vue';
 import LoadingScene from '@/components/ui/LoadingScene.vue';
 import LoadingTiles from '@/components/ui/LoadingTiles.vue';
-import MusicToggle from '@/components/ui/MusicToggle.vue';
 import PageShell from '@/components/ui/PageShell.vue';
-import SoundToggle from '@/components/ui/SoundToggle.vue';
+import SwitchRow from '@/components/ui/SwitchRow.vue';
 import { useWakeLock } from '@/composables/use-wake-lock.ts';
 import { useScoresBefore } from '@/composables/use-scores-before.ts';
 import { useScene } from '@/composables/use-scene.ts';
@@ -33,7 +37,13 @@ import {
   saveQuiz,
   type LoadedQuiz,
 } from '@/lib/loaded-quiz.ts';
-import { newDraft, type QuestionDraft } from '@/lib/question-draft.ts';
+import { hideAnswers } from '@/lib/hide-answers.ts';
+import {
+  newDraft,
+  settingsIn,
+  type DraftSettings,
+  type QuestionDraft,
+} from '@/lib/question-draft.ts';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/saved-draft.ts';
 import { moveApplied } from '@/lib/move.ts';
 import { play, setMusic } from '@/lib/sounds.ts';
@@ -49,8 +59,11 @@ const busy = ref(false);
 const error = ref<string>();
 const resuming = ref(session.hasSavedSession);
 
-/** After a reveal or a cancel, the last Question stays up until the Host starts the next Draft. */
-const editing = ref(false);
+const settingsOpen = ref(false);
+
+/** During a Game only the live part moves between scenes: the next Question stays put. */
+const PANEL_SCENES = /^(lobby|board|question:)/;
+const still = ref(false);
 
 // What's on screen: the session's latest, except while one scene moves to the next.
 const shown = useScene({
@@ -58,7 +71,6 @@ const shown = useScene({
     lobby: session.lobby,
     state: session.hostState,
     resuming: resuming.value,
-    editing: editing.value,
   }),
   scene: (now) => {
     if (now.resuming) return 'resuming';
@@ -67,11 +79,10 @@ const shown = useScene({
     if (!now.state) return undefined;
     if (now.state.leaderboardShown) return 'board';
     const current = now.state.question;
-    if (!current) return 'lobby';
-    const inPlay = current.status === 'open' || current.status === 'closed';
-    return !inPlay && now.editing ? 'editor' : `question:${String(current.number)}`;
+    return current ? `question:${String(current.number)}` : 'lobby';
   },
   moveFor: (from, to) => {
+    still.value = PANEL_SCENES.test(from ?? '') && PANEL_SCENES.test(to);
     if (to === 'board' || to === 'ended') return 'up';
     if (from === 'board') return 'down';
     return to === 'start' ? 'back' : 'forward';
@@ -93,13 +104,12 @@ const inPlay = computed(
   () => question.value?.status === 'open' || question.value?.status === 'closed',
 );
 
-watch(
-  () => question.value?.number,
-  () => {
-    editing.value = false;
-  },
+/** Why the next Question can't be sent yet. */
+const blocked = computed(() =>
+  inPlay.value
+    ? `Question ${String(question.value?.number)} is still on. You can send this once it’s revealed or cancelled.`
+    : undefined,
 );
-const showEditor = computed(() => !question.value || (!inPlay.value && shown.value.editing));
 
 const msLeft = useCountdown(
   () => (question.value?.status === 'open' ? question.value.closesAt : undefined),
@@ -158,7 +168,6 @@ const heading = computed(() => {
   if (!live.value) return 'Game over';
   if (state.value?.leaderboardShown) return 'Leaderboard';
   if (!question.value) return 'Lobby';
-  if (showEditor.value) return 'Next question';
   return `Question ${String(question.value.number)}`;
 });
 
@@ -180,8 +189,7 @@ function setQuiz(next: LoadedQuiz) {
 /** Loads a Quiz, or moves within it: either way the Draft becomes the Question it's at. */
 function playFrom(next: LoadedQuiz) {
   setQuiz(next);
-  clearDraft();
-  draftKey.value += 1;
+  showDraft(freshDraft());
 }
 
 function removeQuiz() {
@@ -189,28 +197,44 @@ function removeQuiz() {
   clearSavedQuiz();
 }
 
-// The Draft: kept in this browser until it's sent, so a refresh doesn't lose it.
+// The Draft: always on screen, and kept in this browser until it's sent, so a refresh
+// doesn't lose it. Its settings live in the Settings panel and carry over to the next.
 const draftKey = ref(0);
 const draft = ref<QuestionDraft>();
+const settings = ref<DraftSettings>();
+const sendError = ref<string>();
+
+function showDraft(next: QuestionDraft) {
+  draft.value = next;
+  settings.value = settingsIn(next);
+  draftKey.value += 1;
+  saveDraft(gameCode.value, next);
+}
+
+/** The Quiz's Question, or a blank one. */
+function freshDraft(answerType?: AnswerType): QuestionDraft {
+  const last = state.value?.nextSettings ?? DEFAULT_QUESTION_SETTINGS;
+  return {
+    ...(draftFromQuiz(quiz.value, last) ?? newDraft(last, answerType)),
+    ...settings.value,
+  };
+}
+
 watch(
-  // The Host's state can arrive just after the lobby, so wait for both.
-  [showEditor, draftKey, gameCode, () => state.value === undefined],
-  () => {
-    if (!showEditor.value || !state.value) return;
-    draft.value =
-      loadDraft(gameCode.value) ??
-      draftFromQuiz(quiz.value, state.value.nextSettings) ??
-      newDraft(state.value.nextSettings, question.value?.setup.answerType);
+  // The Host's state can arrive just after the lobby, so wait for this Game's.
+  () => (state.value?.gameCode === gameCode.value && live.value ? gameCode.value : ''),
+  (code) => {
+    draft.value = undefined;
+    settings.value = undefined;
+    if (code) showDraft(loadDraft(code) ?? freshDraft(question.value?.setup.answerType));
   },
   { immediate: true },
 );
-const sendError = ref<string>();
 
 function startOver() {
   // A blank Draft means the Host's own Question, not the Quiz's again.
   if (quiz.value) setQuiz(moveTo(quiz.value, null));
-  clearDraft();
-  draftKey.value += 1;
+  showDraft(freshDraft());
 }
 
 onMounted(async () => {
@@ -251,12 +275,10 @@ async function send(request: OpenQuestionRequest) {
     sendError.value = errorMessage(res.error);
     return;
   }
-  // Keep the form as it was until the Question has taken its place.
+  // Keep the form as it was until the Question is up beside it.
   await moveApplied();
   if (quiz.value) setQuiz(afterSending(quiz.value));
-  clearDraft();
-  draftKey.value += 1;
-  editing.value = false;
+  showDraft(freshDraft(request.answerType));
 }
 
 const closeQuestion = () => act(() => session.closeQuestion());
@@ -268,6 +290,7 @@ const toggleLeaderboard = () =>
   act(() => session.setLeaderboardShown(!state.value?.leaderboardShown));
 
 async function end() {
+  settingsOpen.value = false;
   if (await act(() => session.endGame())) {
     clearDraft();
     clearSavedQuiz();
@@ -280,31 +303,31 @@ function hostAnother() {
 </script>
 
 <template>
-  <PageShell width="wide" :title="heading" :back="!lobby">
+  <PageShell
+    :width="lobby && live && state ? 'full' : 'wide'"
+    :title="heading"
+    :back="!lobby"
+    :still="still"
+  >
     <template #bar>
       <div class="ml-auto flex items-center gap-2 py-2">
-        <div v-if="lobby && live && state" class="flex flex-wrap justify-end gap-2">
-          <BaseButton
-            variant="secondary"
-            :disabled="busy || question?.status === 'open'"
-            :title="question?.status === 'open' ? 'Wait until the question has closed' : undefined"
-            @click="toggleLeaderboard"
-          >
-            {{ state.leaderboardShown ? 'Hide leaderboard' : 'Show leaderboard' }}
-          </BaseButton>
-          <ConfirmDialog
-            title="End this game?"
-            description="Everyone sees the final leaderboard, and nobody can rejoin the game."
-            confirm-label="End game"
-            @confirm="end"
-          >
-            <template #trigger>
-              <BaseButton variant="secondary">End game</BaseButton>
-            </template>
-          </ConfirmDialog>
-        </div>
-        <SoundToggle />
-        <MusicToggle />
+        <BaseButton
+          v-if="lobby && live && state"
+          variant="secondary"
+          :disabled="busy || question?.status === 'open'"
+          :title="question?.status === 'open' ? 'Wait until the question has closed' : undefined"
+          @click="toggleLeaderboard"
+        >
+          {{ state.leaderboardShown ? 'Hide leaderboard' : 'Show leaderboard' }}
+        </BaseButton>
+        <SettingsPanel
+          v-model:open="settingsOpen"
+          v-model:settings="settings"
+          :quiz="quiz"
+          @load="playFrom"
+          @remove="removeQuiz"
+          @end="end"
+        />
         <FullScreenButton />
       </div>
     </template>
@@ -315,45 +338,51 @@ function hostAnother() {
     <template v-else-if="lobby && live && state">
       <p v-if="error" role="alert" class="font-medium text-danger">{{ error }}</p>
 
-      <div class="flex flex-col gap-6">
-        <LeaderboardTable
-          v-if="state.leaderboardShown"
-          heading-hidden
-          :entries="state.teams"
-          :scores-before="scoresBefore"
-          @shuffle="play('shuffle')"
-        />
-        <template v-else>
-          <GameCodeDisplay v-if="!question" :game-code="gameCode" :join-url="joinUrl" />
-          <QuizPanel
-            v-if="showEditor"
-            :quiz="quiz"
-            @load="playFrom"
-            @move="(position) => quiz && playFrom(moveTo(quiz, position))"
-            @remove="removeQuiz"
+      <!-- On the left, what's happening now; on the right, the next Question, always there. -->
+      <div class="grid items-start gap-6 xl:grid-cols-2">
+        <div class="min-w-0" :data-part="still ? 'content' : undefined">
+          <LeaderboardTable
+            v-if="state.leaderboardShown"
+            heading-hidden
+            :entries="state.teams"
+            :scores-before="scoresBefore"
+            @shuffle="play('shuffle')"
           />
-          <QuestionEditor
-            v-if="showEditor && draft"
-            :key="draftKey"
-            :draft="draft"
-            :pending="busy"
-            :server-error="sendError"
-            @change="(d) => saveDraft(gameCode, d)"
-            @send="send"
-            @discard="startOver"
-          />
+          <GameCodeDisplay v-else-if="!question" :game-code="gameCode" :join-url="joinUrl" />
           <QuestionPanel
-            v-else-if="question"
+            v-else
             :question="question"
             :teams="state.teams"
             :ms-left="msLeft"
+            :hide-answers="hideAnswers"
             :pending="busy"
             @close="closeQuestion"
             @reveal="revealQuestion"
             @cancel="cancelQuestion"
-            @next="editing = true"
           />
-        </template>
+        </div>
+        <QuestionEditor
+          v-if="draft && settings"
+          :key="draftKey"
+          class="min-w-0"
+          :draft="draft"
+          :settings="settings"
+          :hide-answers="hideAnswers"
+          :blocked="blocked"
+          :pending="busy"
+          :server-error="sendError"
+          @change="(changed) => saveDraft(gameCode, changed)"
+          @send="send"
+          @discard="startOver"
+          @open-settings="settingsOpen = true"
+        >
+          <template v-if="quiz" #quiz>
+            <QuizPicker
+              :quiz="quiz"
+              @move="(position) => quiz && playFrom(moveTo(quiz, position))"
+            />
+          </template>
+        </QuestionEditor>
       </div>
     </template>
 
@@ -369,9 +398,17 @@ function hostAnother() {
 
     <template v-else>
       <p class="mt-auto max-w-prose self-center text-center text-2xl font-bold">
-        Create a game, put this screen where everyone can see it, and teams join from their phones
-        with the Game Code.
+        Create a game, and teams join from their phones with the Game Code. You run it all from this
+        screen.
       </p>
+      <div class="w-full max-w-md self-center rounded-3xl bg-surface px-5 py-2">
+        <SwitchRow
+          v-model="hideAnswers"
+          label="Hide answers"
+          hint="Turn this on if the room can see this screen."
+          :icon="EyeOff"
+        />
+      </div>
       <div class="mb-auto self-center">
         <BaseButton size="xl" :disabled="busy" @click="create">
           <LoadingTiles v-if="busy" small />{{ busy ? 'Creating…' : 'Create a game' }}

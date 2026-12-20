@@ -27,7 +27,6 @@ const meta = {
     onClose: fn(),
     onReveal: fn(),
     onCancel: fn(),
-    onNext: fn(),
   },
 } satisfies Meta<typeof QuestionPanel>;
 
@@ -37,8 +36,15 @@ type Story = StoryObj<typeof meta>;
 export const Open: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    // The room is watching: nothing gives the answer away before the reveal.
-    await expect(canvasElement).not.toHaveTextContent('The Beatles');
+    // The Host sees the answer and what each Team picked, as they come in.
+    await expect(canvas.getByText('The Beatles')).toBeVisible();
+    await expect(canvas.getByRole('row', { name: /The Know-It-Owls/ })).toHaveTextContent(
+      /Fastest\s*B\s*Correct/,
+    );
+    await expect(canvas.getByRole('row', { name: /Quiz Rascals/ })).toHaveTextContent(/A\s*Wrong/);
+    await expect(canvas.getByRole('row', { name: /Brainiacs|Family/ })).toHaveTextContent(
+      'Thinking…',
+    );
     await expect(canvas.getByRole('status')).toHaveTextContent('2 of 5 teams have answered');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Close answers now' }));
@@ -46,8 +52,24 @@ export const Open: Story = {
   },
 };
 
+/** The room can see the screen: nothing gives the answer away before the reveal. */
+export const OpenWithAnswersHidden: Story = {
+  args: { hideAnswers: true },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement).not.toHaveTextContent('The Beatles');
+    await expect(within(canvasElement).queryByRole('table')).toBeNull();
+  },
+};
+
 export const OpenMultipleChoiceInEvilMode: Story = {
   args: { question: questionView(multipleSetup) },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByText('Correct')).not.toHaveLength(0);
+  },
+};
+
+export const OpenMultipleChoiceHidden: Story = {
+  args: { question: questionView(multipleSetup), hideAnswers: true },
   play: async ({ canvasElement }) => {
     await expect(canvasElement).not.toHaveTextContent('Correct');
   },
@@ -56,7 +78,7 @@ export const OpenMultipleChoiceInEvilMode: Story = {
 export const OpenReadAloud: Story = { args: { question: questionView(numbersSetup) } };
 
 export const Closed: Story = {
-  args: { question: questionView(lettersSetup, { status: 'closed' }) },
+  args: { question: questionView(lettersSetup, { status: 'closed' }), hideAnswers: true },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvasElement).not.toHaveTextContent('The Beatles');
@@ -85,7 +107,16 @@ export const Revealed: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('The Beatles')).toBeVisible();
     await expect(canvas.getByText('Fastest: The Know-It-Owls')).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Next question' })).toBeVisible();
+    // Rows stay in the order answers came in, so nothing jumps at the reveal.
+    await expect(canvas.getAllByRole('row').map((row) => row.textContent)).toEqual([
+      expect.stringContaining('Team'),
+      expect.stringContaining('The Know-It-Owls'),
+      expect.stringContaining('Quiz Rascals'),
+      expect.stringContaining('Family'),
+      expect.stringContaining('Les Quizerables'),
+      expect.stringContaining('Wwww'),
+    ]);
+    await expect(canvas.queryByRole('button')).toBeNull();
   },
 };
 

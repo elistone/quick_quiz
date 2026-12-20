@@ -16,7 +16,7 @@ Draft ──send──▶ Open ──timer ends / Host closes──▶ Closed �
   └───────────────┴──────────── cancel ──────────────┴──▶ Cancelled
 ```
 
-- **Draft:** only the Host sees it. Teams see "Waiting for the next question". The Draft survives a refresh of the Host Screen.
+- **Draft:** only the Host sees it. Teams see "Waiting for the next question". The Draft survives a refresh of the Host Screen. The Host can write it at any time, even while another Question is Open, but can only send it once that one is Revealed or Cancelled.
 - **Open:** Teams can answer. The server owns the timer and sends the closing time. The Host can close early.
 - **Closed:** answering has stopped. Answers that arrive late are rejected.
 - **Revealed:** the last step of the Question. Scores change here and nowhere else (except Score Adjustments). A Revealed Question is final.
@@ -37,7 +37,7 @@ Draft ──send──▶ Open ──timer ends / Host closes──▶ Closed �
 | Timer         | Per Question, default 15 s, from 5 to 120 s.                                                                                                                  |
 | Evil Mode     | Per Question, default off.                                                                                                                                    |
 
-Each Question owns its settings. A new Draft is pre-filled with the previous Question's Answer Type, Points, Fastest Bonus, timer and Evil Mode, and the Host can change any of them before sending.
+Each Question owns its settings. Points, Fastest Bonus, timer and Evil Mode are set in the Host's Settings panel and stay until the Host changes them; the Draft shows which are in use. A new Draft keeps the previous Question's Answer Type.
 
 ## Answering
 
@@ -51,15 +51,16 @@ Each Question owns its settings. A new Draft is pre-filled with the previous Que
 
 ## What the room and the phones see
 
-- **While the Host writes a Draft**, the Host Screen hides the answer by default (the Answer Text, answer letter or number shows as dots, and the correct option is not marked), because the room may be watching. The Host can untick "Hide answers from the room" to check them.
-- **While Open or Closed, the Host Screen** shows which Teams have answered, never what they answered, and never the answer.
-- **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal.
+- **The Host Screen is the Host's control panel.** It shows, side by side, what is on now (the lobby and Game Code, the Question in play or the last one, or the Leaderboard), the next Question being written, and every Team. Settings (the next Question's Points, Fastest Bonus, timer and Evil Mode, the Quiz file, this screen's options, and ending the Game) are in a panel that slides in from the side without covering what is on now.
+- **While Open or Closed, the Host Screen** shows the answer and, as they come in, what each Team answered and whether it is right. Nobody scores before the reveal.
+- **Hide answers**, a setting on the Host Screen, is for when the room can see it. Until the reveal it hides the answer and what Teams answered, shows only which Teams have answered, shows the answer as dots in the Draft, and does not mark the correct option. The Host can turn it on before creating the Game. The device remembers it.
+- **Phones never receive** the Answer Key, Answer Text or other Teams' answers before the reveal. Only the Host's connection receives them.
 - **When time is up**, the timer stays on screen at 0, on the Host Screen and on phones, until the reveal.
 - **At the reveal, the Host Screen** shows every Team's answer and result, and the fastest Team.
 - **At the reveal, each phone** shows the Answer Text (large) with the Answer Key beside it, its own answer, right / wrong / no answer, Points gained or lost, and the fastest Team ("You!" for that Team). Confetti for the fastest Team unless the device asks for reduced motion. Results are always labelled in text, not by colour alone.
 
 - **Moving between screens** is animated, but a Question to answer always appears at once and can be tapped straight away, because speed counts. Nothing moves when the device asks for reduced motion.
-- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal, the Leaderboard and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off. Thinking music plays on the Host Screen while a Question is Open, and the Host can turn it off on its own.
+- **Sounds** are made in the app, not played from files. The Host Screen plays them for Teams joining, a Question opening, its last 5 seconds, closing, the reveal, the Leaderboard and the end of the Game. Phones play them for taps, a locked-in answer and their own result. Each device can turn its sound off. Thinking music plays on the Host Screen while a Question is Open, and the Host can turn it off on its own in Settings.
 
 ## Scoring at the reveal
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y.ts';
-import { consoleErrors, hostAGame, joinAs, phone } from './support.ts';
+import { consoleErrors, endGame, hostAGame, joinAs, phone } from './support.ts';
 
 const teamItem = (host: Page, name: string) => host.getByRole('listitem').filter({ hasText: name });
 
@@ -48,8 +48,7 @@ test('a Host runs a lobby that Teams join, rejoin and leave', async ({
   await expect(teamItem(host, 'The Know-It-Owls')).toContainText('away');
 
   // Ending the Game reaches every Team and forgets their session.
-  await host.getByRole('button', { name: 'End game' }).click();
-  await host.getByRole('alertdialog').getByRole('button', { name: 'End game' }).click();
+  await endGame(host);
   await expect(host.getByRole('heading', { name: 'Game over' })).toBeVisible();
   await expect(rascals.getByRole('heading', { name: 'Game over' })).toBeVisible();
   await rascals.reload();
@@ -92,8 +91,7 @@ test('a Team can leave and come back, and the Host can remove it', async ({
   await joinAs(rascals, 'Quiz Rascals', gameCode);
   await expect(rascals.getByTestId('score')).toHaveText('0');
 
-  await host.getByRole('button', { name: 'End game' }).click();
-  await host.getByRole('alertdialog').getByRole('button', { name: 'End game' }).click();
+  await endGame(host);
   await expect(rascals.getByRole('heading', { name: 'Game over' })).toBeVisible();
 });
 
