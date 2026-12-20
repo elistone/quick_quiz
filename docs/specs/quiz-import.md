@@ -43,6 +43,7 @@ Unknown fields are ignored. Limits on length are the question loop's. A file may
 - A file that isn't JSON, or has no `questions` list, is refused with the reason. A Quiz that is already loaded stays.
 - A Question with a problem is skipped and listed with its number in the file and the reason. The rest still load. If none are usable, the file is refused and the problems are listed.
 - Reasons never quote the answer, because the room may be watching.
+- The Quiz file is loaded, replaced and removed in the Host's Settings panel. Stepping through it is beside the Draft.
 
 ## Stepping through
 

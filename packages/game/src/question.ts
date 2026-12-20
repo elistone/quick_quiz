@@ -202,6 +202,13 @@ export function scoreQuestion(
   });
 }
 
+/** An answer the Host can see before the reveal. */
+export interface TeamAnswer {
+  teamId: string;
+  answer: string;
+  correct: boolean;
+}
+
 export type QuestionStatus = 'open' | 'closed' | 'revealed' | 'cancelled';
 
 export type AnswerResult =
@@ -256,6 +263,15 @@ export class Question {
 
   answeredTeamIds(): string[] {
     return [...this.#answers.keys()];
+  }
+
+  /** Each answer so far and whether it's right, in arrival order. For the Host only. */
+  answersSoFar(): TeamAnswer[] {
+    return [...this.#answers].map(([teamId, answer]) => ({
+      teamId,
+      answer,
+      correct: answerMatches(this.setup, answer),
+    }));
   }
 
   /** Closes the Question once its timer has run out. Returns whether it changed. */

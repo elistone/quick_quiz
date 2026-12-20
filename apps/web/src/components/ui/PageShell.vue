@@ -10,9 +10,10 @@ const {
   stage,
   pose,
   bare,
+  still,
 } = defineProps<{
-  /** `narrow` for phone-first Team screens, `wide` for the Host Screen. */
-  width?: 'narrow' | 'wide';
+  /** `narrow` for phone-first Team screens, `wide` and `full` for the Host Screen. */
+  width?: 'narrow' | 'wide' | 'full';
   /** The screen's name, shown in the app bar as its heading. */
   title?: string | undefined;
   /**
@@ -26,13 +27,15 @@ const {
   pose?: 0 | 1 | 2;
   /** No app bar: the start screen. */
   bare?: boolean;
+  /** The content stays put between screens; a part inside it, marked `content`, moves instead. */
+  still?: boolean;
 }>();
 </script>
 
 <template>
   <!-- An app screen: the bar and any side pane stay put, only the content scrolls. -->
   <div
-    class="relative flex h-dvh flex-col overflow-hidden text-fg"
+    class="relative isolate flex h-dvh flex-col overflow-hidden text-fg"
     :class="stage ? 'bg-linear-to-b from-stage to-bg' : 'bg-bg'"
   >
     <StageBackdrop v-if="stage" :pose="pose" />
@@ -44,7 +47,7 @@ const {
     >
       <div
         class="flex min-h-16 items-center gap-3 px-3"
-        :class="width === 'wide' ? 'lg:px-6' : 'mx-auto max-w-md'"
+        :class="width === 'narrow' ? 'mx-auto max-w-md' : 'lg:px-6'"
       >
         <button
           v-if="typeof back === 'function'"
@@ -70,19 +73,21 @@ const {
       </div>
     </header>
     <div
-      :data-part="$slots.aside ? undefined : 'content'"
+      :data-part="$slots.aside || still ? undefined : 'content'"
       class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:overflow-hidden"
     >
       <!-- Focusable, so a keyboard can scroll it. -->
       <main
-        :data-part="$slots.aside ? 'content' : undefined"
+        :data-part="$slots.aside && !still ? 'content' : undefined"
         tabindex="0"
         class="relative flex min-h-full min-w-0 flex-col outline-none lg:min-h-0 lg:flex-1 lg:scroll-pb-28 lg:overflow-y-auto"
       >
         <div
           class="mx-auto flex w-full flex-1 flex-col gap-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
           :class="[
-            width === 'wide' ? 'max-w-6xl lg:px-6 lg:pt-6' : 'max-w-md',
+            { narrow: 'max-w-md', wide: 'max-w-6xl lg:px-6 lg:pt-6', full: 'lg:px-6 lg:pt-6' }[
+              width
+            ],
             bare ? 'pt-[max(1rem,env(safe-area-inset-top))]' : '',
           ]"
         >

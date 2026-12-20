@@ -27,7 +27,7 @@ See [docs/self-hosting.md](docs/self-hosting.md) for tags, configuration, revers
 
 ## Play a quiz from a file
 
-On the Host Screen, choose **Load a quiz** and pick a JSON file. The format is in [docs/specs/quiz-import.md](docs/specs/quiz-import.md#the-file).
+On the Host Screen, open **Settings**, choose **Load a quiz** and pick a JSON file. The format is in [docs/specs/quiz-import.md](docs/specs/quiz-import.md#the-file).
 
 ## Docs
 

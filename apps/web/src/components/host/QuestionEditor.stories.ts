@@ -1,7 +1,7 @@
 import { DEFAULT_QUESTION_SETTINGS } from '@quick-quiz/game';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { newDraft } from '@/lib/question-draft.ts';
+import { newDraft, settingsIn } from '@/lib/question-draft.ts';
 import QuestionEditor from './QuestionEditor.vue';
 
 const meta = {
@@ -9,7 +9,9 @@ const meta = {
   component: QuestionEditor,
   args: {
     draft: newDraft(DEFAULT_QUESTION_SETTINGS),
+    settings: settingsIn(newDraft(DEFAULT_QUESTION_SETTINGS)),
     onSend: fn(),
+    onOpenSettings: fn(),
     onChange: fn(),
     onDiscard: fn(),
   },
@@ -48,28 +50,44 @@ export const FillsTheLetterFromTheAnswer: Story = {
 };
 
 export const ExplainsWhatIsMissing: Story = {
+  args: { settings: { ...settingsIn(newDraft(DEFAULT_QUESTION_SETTINGS)), timerSeconds: '500' } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.clear(canvas.getByLabelText('Timer (seconds)'));
-    await userEvent.type(canvas.getByLabelText('Timer (seconds)'), '500');
+    await expect(canvas.getByRole('alert')).toHaveTextContent('needs fixing in Settings');
     await userEvent.click(canvas.getByRole('button', { name: 'Send question' }));
 
     await expect(args.onSend).not.toHaveBeenCalled();
+    await expect(args.onOpenSettings).toHaveBeenCalledOnce();
     await expect(canvas.getByLabelText('Answer')).toHaveAttribute('aria-invalid', 'true');
-    await expect(canvas.getByLabelText('Timer (seconds)')).toHaveAccessibleDescription(
-      /5 to 120 seconds/,
-    );
+  },
+};
+
+/** The room can see the screen, so the answer shows as dots and no option is marked. */
+export const AnswersHidden: Story = {
+  args: {
+    hideAnswers: true,
+    draft: { ...newDraft(DEFAULT_QUESTION_SETTINGS), answerText: 'The Beatles', letter: 'B' },
+  },
+};
+
+export const WhileAQuestionIsOn: Story = {
+  args: { blocked: 'Question 3 is still on. You can send this once it’s revealed or cancelled.' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText('Question'), 'Writing the next one already');
+    await expect(canvas.getByRole('button', { name: 'Send question' })).toBeDisabled();
   },
 };
 
 export const MultipleChoice: Story = {
   args: {
     draft: {
-      ...newDraft({ ...DEFAULT_QUESTION_SETTINGS, evilMode: true }, 'multiple'),
+      ...newDraft(DEFAULT_QUESTION_SETTINGS, 'multiple'),
       text: 'What is the capital of Norway?',
       options: ['Stockholm', 'Oslo', 'Helsinki', 'Copenhagen'],
       correctOption: 1,
     },
+    settings: { ...settingsIn(newDraft(DEFAULT_QUESTION_SETTINGS)), evilMode: true },
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

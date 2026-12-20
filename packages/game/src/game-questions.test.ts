@@ -208,15 +208,30 @@ describe('Leaderboard', () => {
 });
 
 describe('What the Host Screen sees', () => {
-  it('sees who has answered while Open and Closed, never what', () => {
+  it('sees each answer and whether it is right while Open and Closed, but no scores', () => {
     game.openQuestion(setup(), T0);
     game.answer('bees', 'S', T0 + 1);
-    const open = JSON.stringify(game.hostView());
-    expect(game.hostView().question?.answeredTeamIds).toEqual(['bees']);
-    expect(open).not.toContain('"S"');
+    game.answer('ants', 'r', T0 + 2);
+    expect(game.hostView().question?.answeredTeamIds).toEqual(['bees', 'ants']);
+    expect(game.hostView().question?.answers).toEqual([
+      { teamId: 'bees', answer: 'S', correct: false },
+      { teamId: 'ants', answer: 'R', correct: true },
+    ]);
 
-    game.closeQuestion(T0 + 2);
+    game.closeQuestion(T0 + 3);
+    expect(game.hostView().question?.answers).toHaveLength(2);
     expect(game.hostView().question?.results).toBeUndefined();
+    expect(scores()).toEqual({ ants: 0, bees: 0, cats: 0 });
+
+    game.revealQuestion(T0 + 4);
+    expect(game.hostView().question?.answers).toBeUndefined();
+  });
+
+  it('keeps a removed Team’s answer off the Host Screen', () => {
+    game.openQuestion(setup(), T0);
+    game.answer('bees', 'S', T0 + 1);
+    game.removeTeam('bees', T0 + 2);
+    expect(game.hostView().question?.answers).toEqual([]);
   });
 
   it('sees every Team’s answer and result once Revealed', () => {

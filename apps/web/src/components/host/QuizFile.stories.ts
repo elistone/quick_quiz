@@ -1,25 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import type { LoadedQuiz } from '@/lib/loaded-quiz.ts';
-import QuizPanel from './QuizPanel.vue';
-
-const quiz: LoadedQuiz = {
-  name: 'pub-night.json',
-  questions: [
-    { answerType: 'letters', text: 'Largest land mammal?', answerKey: 'E', answerText: 'Elephant' },
-    { answerType: 'numbers', text: 'Legs on a crab?', answerKey: '10' },
-    { answerType: 'numbers', text: 'Moons of Mars?', answerKey: '2' },
-  ],
-  problems: [],
-  position: 1,
-  asked: [0],
-};
+import { quiz } from '../game/fixtures.ts';
+import QuizFile from './QuizFile.vue';
 
 const meta = {
-  title: 'Host/QuizPanel',
-  component: QuizPanel,
-  args: { onLoad: fn(), onMove: fn(), onRemove: fn() },
-} satisfies Meta<typeof QuizPanel>;
+  title: 'Host/QuizFile',
+  component: QuizFile,
+  args: { onLoad: fn(), onRemove: fn() },
+} satisfies Meta<typeof QuizFile>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -44,16 +32,11 @@ export const NoQuiz: Story = {
   },
 };
 
-export const PartWayThrough: Story = {
+export const Loaded: Story = {
   args: { quiz },
   play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Next question in the quiz' }));
-    await expect(args.onMove).toHaveBeenCalledWith(2);
-    await userEvent.selectOptions(canvas.getByLabelText('Question from the quiz'), 'Write my own');
-    await expect(args.onMove).toHaveBeenLastCalledWith(null);
-    // The room may be watching: no answers here.
-    await expect(canvasElement).not.toHaveTextContent('Elephant');
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Remove quiz' }));
+    await expect(args.onRemove).toHaveBeenCalledOnce();
   },
 };
 

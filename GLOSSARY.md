@@ -35,7 +35,7 @@ _Avoid_: Room code, PIN, game ID
 ### Screens
 
 **Host Screen**:
-The Host's view of a Game, with the controls for running it. Until a Big Screen exists, the room watches this screen too.
+The Host's control panel for a Game: what is on now, the next Question and every Team, with Settings in a side panel. Until a Big Screen exists the room may watch it too, so the Host can hide answers on it.
 _Avoid_: Dashboard, admin panel
 
 **Big Screen**:

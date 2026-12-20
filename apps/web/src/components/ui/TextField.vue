@@ -8,11 +8,14 @@ const model = defineModel<string>({ required: true });
 
 const {
   label,
+  labelHidden,
   hint,
   error,
   id: idProp,
 } = defineProps<{
   label: string;
+  /** For screen readers only, when something beside the field already names it. */
+  labelHidden?: boolean;
   hint?: string | undefined;
   /** Shown under the field and announced to screen readers. */
   error?: string | undefined;
@@ -31,7 +34,7 @@ const describedBy = computed(
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <Label :for="id" class="font-bold">{{ label }}</Label>
+    <Label :for="id" :class="labelHidden ? 'sr-only' : 'font-bold'">{{ label }}</Label>
     <input
       :id="id"
       v-model="model"
